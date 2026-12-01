@@ -1,17 +1,15 @@
 @URL = http://localhost:3000
-@ADMIN_EMAIL = admin@email.com
+@ADMIN_EMAIL = corretor.teste@email.com
 @ADMIN_SENHA = Senha@123
-@CLIENTE_EMAIL = cliente.teste@email.com
 @CLIENTE_SENHA = Senha@123
-@CORRETOR_EMAIL = corretor.teste@email.com
 @CORRETOR_SENHA = Senha@123
 
 ### Testes de integração - Sistema Imobiliário Daniela Jacomelli
 ### Requisitos:
 ### 1. Execute npm run sync e npm start dentro de backend.
-### 2. Prepare previamente um usuário ADMIN com as credenciais acima.
-### 3. Use um banco limpo ou altere os e-mails, CPFs e CRECIs antes de repetir a coleção.
-### 4. Execute as requisições na ordem. Tokens e IDs são capturados automaticamente.
+### 2. O ADMIN_EMAIL e a ADMIN_SENHA acima devem corresponder a um ADMIN existente.
+### 3. Execute as requisições na ordem. Tokens e IDs são capturados automaticamente.
+### 4. O teste 3 gera dados exclusivos para permitir novas execuções sem duplicidade.
 
 ### ============================================================
 ### SERVIDOR, CADASTRO E VALIDAÇÕES
@@ -34,6 +32,31 @@ Content-Type: application/json
 }
 
 ### 3. Cadastrar cliente - esperado: 201
+< {%
+  function gerarCpf(base) {
+    const digitos = String(base).replace(/\D/g, '').padStart(9, '0').slice(-9).split('').map(Number)
+    if (new Set(digitos).size === 1) digitos[8] = (digitos[8] + 1) % 10
+
+    let soma = digitos.reduce((total, digito, indice) => total + digito * (10 - indice), 0)
+    let verificador = (soma * 10) % 11
+    digitos.push(verificador === 10 ? 0 : verificador)
+
+    soma = digitos.reduce((total, digito, indice) => total + digito * (11 - indice), 0)
+    verificador = (soma * 10) % 11
+    digitos.push(verificador === 10 ? 0 : verificador)
+    return digitos.join('')
+  }
+
+  const execucao = String(Date.now())
+  const baseCpf = execucao.slice(-9)
+  client.global.set("CLIENTE_EMAIL", `cliente.rest.${execucao}@email.com`)
+  client.global.set("CORRETOR_EMAIL", `corretor.rest.${execucao}@email.com`)
+  client.global.set("CLIENTE_CPF", gerarCpf(baseCpf))
+  client.global.set("CORRETOR_CPF", gerarCpf(String(Number(baseCpf) + 137)))
+  client.global.set("CATEGORIA_NOME", `Apartamento REST ${execucao}`)
+  client.global.set("CORRETOR_CRECI", `CRECI-${execucao}`)
+%}
+
 POST {{URL}}/usuarios
 Content-Type: application/json
 
@@ -41,7 +64,7 @@ Content-Type: application/json
   "nome": "Cliente Teste",
   "email": "{{CLIENTE_EMAIL}}",
   "senha": "{{CLIENTE_SENHA}}",
-  "cpf": "52998224725",
+  "cpf": "{{CLIENTE_CPF}}",
   "telefone": "48999990000",
   "cep": "01001000"
 }
@@ -54,7 +77,7 @@ Content-Type: application/json
   "nome": "Cliente Duplicado",
   "email": "{{CLIENTE_EMAIL}}",
   "senha": "{{CLIENTE_SENHA}}",
-  "cpf": "39053344705",
+  "cpf": "{{CORRETOR_CPF}}",
   "telefone": "48999990001",
   "cep": "01001000"
 }
@@ -112,7 +135,7 @@ Content-Type: application/json
   "nome": "Corretor Teste",
   "email": "{{CORRETOR_EMAIL}}",
   "senha": "{{CORRETOR_SENHA}}",
-  "cpf": "11144477735",
+  "cpf": "{{CORRETOR_CPF}}",
   "telefone": "48999991111",
   "cep": "01001000"
 }
@@ -149,7 +172,7 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 
 > {%
 if (response.status === 200) {
-  const usuario = response.body.find((item) => item.email === "corretor.teste@email.com")
+  const usuario = response.body.find((item) => item.email === client.global.get("CORRETOR_EMAIL"))
   if (usuario) client.global.set("USUARIO_CORRETOR_ID", String(usuario.id))
 }
 %}
@@ -161,7 +184,7 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 Content-Type: application/json
 
 {
-  "nome": "Apartamento Teste"
+  "nome": "{{CATEGORIA_NOME}}"
 }
 
 > {%
@@ -176,7 +199,7 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 Content-Type: application/json
 
 {
-  "nome": "Apartamento Teste"
+  "nome": "{{CATEGORIA_NOME}}"
 }
 
 ### 17. Cadastrar perfil do corretor - esperado: 201
@@ -186,8 +209,8 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 Content-Type: application/json
 
 {
-  "usuario_id": {{USUARIO_CORRETOR_ID}},
-  "creci": "CRECI-TESTE-001",
+  "usuario_id": "{{USUARIO_CORRETOR_ID}}",
+  "creci": "{{CORRETOR_CRECI}}",
   "whatsapp": "5548999991111"
 }
 
@@ -228,8 +251,8 @@ Content-Type: application/json
   "bairro": "Sé",
   "cidade": "São Paulo",
   "status": "DISPONIVEL",
-  "categoria_id": {{CATEGORIA_ID}},
-  "corretor_id": {{CORRETOR_ID}},
+  "categoria_id": "{{CATEGORIA_ID}}",
+  "corretor_id": "{{CORRETOR_ID}}",
   "destaque": true
 }
 
@@ -301,7 +324,7 @@ Authorization: Bearer {{TOKEN_CORRETOR}}
 Content-Type: application/json
 
 {
-  "imoveis": [{{IMOVEL_ID}}]
+  "imoveis": ["{{IMOVEL_ID}}"]
 }
 
 > {%
@@ -317,7 +340,7 @@ Authorization: Bearer {{TOKEN_CORRETOR}}
 Content-Type: application/json
 
 {
-  "imoveis": [{{IMOVEL_ID}}, {{IMOVEL_ID}}]
+  "imoveis": ["{{IMOVEL_ID}}", "{{IMOVEL_ID}}"]
 }
 
 ### 32. Listar seleções do corretor - esperado: 200
@@ -354,6 +377,40 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 ### 39. Excluir categoria - esperado: 200
 DELETE {{URL}}/categorias/{{CATEGORIA_ID}}
 Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 40. Renovar login após remover perfil de corretor - esperado: 200
+# @name renovarLoginCorretor
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "{{CORRETOR_EMAIL}}",
+  "senha": "{{CORRETOR_SENHA}}"
+}
+
+> {%
+if (response.status === 200) {
+  client.global.set("TOKEN_CORRETOR", response.body.token)
+}
+%}
+
+### 41. Excluir usuário temporário do corretor - esperado: 200
+DELETE {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CORRETOR}}
+Content-Type: application/json
+
+{
+  "senhaAtual": "{{CORRETOR_SENHA}}"
+}
+
+### 42. Excluir usuário temporário do cliente - esperado: 200
+DELETE {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CLIENTE}}
+Content-Type: application/json
+
+{
+  "senhaAtual": "{{CLIENTE_SENHA}}"
+}
 
 ### ============================================================
 ### TESTE MANUAL: ADMIN COM PERFIL DE CORRETOR
