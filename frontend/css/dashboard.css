@@ -1,0 +1,118 @@
+.secao-dashboard {
+  padding-block: 62px 72px;
+  scroll-margin-top: 70px;
+  background: var(--fundo);
+}
+
+.cards-dashboard {
+  margin-bottom: 30px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.card-indicador {
+  min-width: 0;
+  padding: 20px 17px;
+  background: var(--branco);
+  border: 1px solid #dde3e8;
+  border-top: 3px solid var(--dourado);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(6, 21, 35, 0.06);
+}
+
+.card-indicador span,
+.card-indicador strong {
+  display: block;
+}
+
+.card-indicador span {
+  min-height: 39px;
+  color: var(--cinza-500);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-indicador strong {
+  margin-top: 8px;
+  color: var(--azul-900);
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.card-indicador.indicador-disponivel {
+  border-top-color: #197249;
+}
+
+.card-indicador.indicador-reservado {
+  border-top-color: #a66e18;
+}
+
+.card-indicador.indicador-vendido {
+  border-top-color: #68727d;
+}
+
+.graficos-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+  gap: 22px;
+}
+
+.card-grafico {
+  min-width: 0;
+  padding: 25px;
+  background: var(--branco);
+  border: 1px solid #dde3e8;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(6, 21, 35, 0.07);
+}
+
+.card-grafico h3 {
+  margin: 0;
+  color: var(--azul-900);
+  font-family: Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.grafico-container {
+  position: relative;
+  height: 330px;
+  margin-top: 22px;
+}
+
+@media (max-width: 920px) {
+  .cards-dashboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .graficos-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .secao-dashboard {
+    padding-block: 46px 56px;
+  }
+
+  .cards-dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .card-indicador {
+    padding: 17px 14px;
+  }
+
+  .card-grafico {
+    padding: 20px 15px;
+  }
+
+  .grafico-container {
+    height: 285px;
+  }
+}

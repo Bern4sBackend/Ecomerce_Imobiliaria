@@ -1,0 +1,76 @@
+const Usuario = require('./Usuario')
+const Corretor = require('./Corretor')
+const Categoria = require('./Categoria')
+const Imovel = require('./Imovel')
+const Selecao = require('./Selecao')
+const SelecaoImovel = require('./SelecaoImovel')
+
+Usuario.hasOne(Corretor, {
+    foreignKey: 'usuario_id',
+    as: 'perfilCorretor',
+    onDelete: 'RESTRICT'
+})
+
+Corretor.belongsTo(Usuario, {
+    foreignKey: 'usuario_id',
+    as: 'usuarioCorretor'
+})
+
+Categoria.hasMany(Imovel, {
+    foreignKey: 'categoria_id',
+    as: 'imoveisCategoria',
+    onDelete: 'RESTRICT'
+})
+
+Imovel.belongsTo(Categoria, {
+    foreignKey: 'categoria_id',
+    as: 'categoriaImovel',
+    onDelete: 'RESTRICT'
+})
+
+Corretor.hasMany(Imovel, {
+    foreignKey: 'corretor_id',
+    as: 'imoveisCorretor',
+    onDelete: 'RESTRICT'
+})
+
+Imovel.belongsTo(Corretor, {
+    foreignKey: 'corretor_id',
+    as: 'corretorImovel',
+    onDelete: 'RESTRICT'
+})
+
+Corretor.hasMany(Selecao, {
+    foreignKey: 'corretor_id',
+    as: 'selecoesCorretor',
+    onDelete: 'RESTRICT'
+})
+
+Selecao.belongsTo(Corretor, {
+    foreignKey: 'corretor_id',
+    as: 'corretorSelecao',
+    onDelete: 'RESTRICT'
+})
+
+Selecao.belongsToMany(Imovel, {
+    through: SelecaoImovel,
+    foreignKey: 'selecao_id',
+    otherKey: 'imovel_id',
+    as: 'imoveisSelecao'
+})
+
+Imovel.belongsToMany(Selecao, {
+    through: SelecaoImovel,
+    foreignKey: 'imovel_id',
+    otherKey: 'selecao_id',
+    as: 'selecoesImovel'
+})
+
+module.exports = {
+    Usuario,
+    Corretor,
+    Categoria,
+    Imovel,
+    Selecao,
+    SelecaoImovel
+}

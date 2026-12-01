@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Catálogo de imóveis Daniela Jacomelli.">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/componentes.js" defer></script>
+    <script src="../js/catalogo.js" defer></script>
+    <title>Catálogo | Daniela Jacomelli Imóveis</title>
+</head>
+<body>
+    <header class="cabecalho">
+        <div class="container cabecalho-conteudo">
+            <a class="marca" href="../index.html" aria-label="Daniela Jacomelli Imóveis - início">
+                <span class="marca-simbolo">DJ</span>
+                <span class="marca-texto">
+                    <strong>Daniela Jacomelli</strong>
+                    <small>Imóveis</small>
+                </span>
+            </a>
+            <nav class="navegacao" aria-label="Navegação principal">
+                <a href="../index.html">Início</a>
+                <a href="./catalogo.html" aria-current="page">Catálogo</a>
+                <a href="./favoritos.html">Favoritos</a>
+                <a class="link-carrinho" href="./carrinho.html">Carrinho <span class="contador-carrinho" data-contador-carrinho>0</span></a>
+                <a href="./login.html">Entrar</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="cabecalho-pagina">
+            <div class="container">
+                <span class="etiqueta">Catálogo de imóveis</span>
+                <h1>Encontre uma opção para chamar de sua.</h1>
+                <p>Use os filtros para refinar sua pesquisa.</p>
+            </div>
+        </section>
+
+        <section class="secao catalogo-secao">
+            <div class="container catalogo-layout">
+                <aside class="painel-filtros">
+                    <div class="painel-titulo">
+                        <div>
+                            <span class="etiqueta etiqueta-escura">Pesquisa</span>
+                            <h2>Filtrar imóveis</h2>
+                        </div>
+                    </div>
+
+                    <form id="form-filtros">
+                        <div class="campo campo-largo">
+                            <label for="titulo">Título</label>
+                            <input type="search" id="titulo" name="titulo" placeholder="Ex.: apartamento central">
+                        </div>
+
+                        <div class="campos-duplos">
+                            <div class="campo">
+                                <label for="cidade">Cidade</label>
+                                <input type="text" id="cidade" name="cidade" placeholder="Cidade">
+                            </div>
+                            <div class="campo">
+                                <label for="bairro">Bairro</label>
+                                <input type="text" id="bairro" name="bairro" placeholder="Bairro">
+                            </div>
+                        </div>
+
+                        <div class="campo">
+                            <label for="categoria">Categoria</label>
+                            <select id="categoria" name="categoria">
+                                <option value="">Todas as categorias</option>
+                            </select>
+                        </div>
+
+                        <div class="campos-duplos">
+                            <div class="campo">
+                                <label for="precoMin">Preço mínimo</label>
+                                <input type="number" id="precoMin" name="precoMin" min="0" step="1000" placeholder="R$ 0">
+                            </div>
+                            <div class="campo">
+                                <label for="precoMax">Preço máximo</label>
+                                <input type="number" id="precoMax" name="precoMax" min="0" step="1000" placeholder="R$ 1.000.000">
+                            </div>
+                        </div>
+
+                        <div class="campos-duplos">
+                            <div class="campo">
+                                <label for="quartos">Quartos mínimos</label>
+                                <input type="number" id="quartos" name="quartos" min="0" step="1" placeholder="0">
+                            </div>
+                            <div class="campo">
+                                <label for="status">Status</label>
+                                <select id="status" name="status">
+                                    <option value="">Todos</option>
+                                    <option value="DISPONIVEL">Disponível</option>
+                                    <option value="RESERVADO">Reservado</option>
+                                    <option value="VENDIDO">Vendido</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="campo">
+                            <label for="ordenar">Ordenar por</label>
+                            <select id="ordenar" name="ordenar">
+                                <option value="">Ordem padrão</option>
+                                <option value="menor-preco">Menor preço</option>
+                                <option value="maior-preco">Maior preço</option>
+                                <option value="mais-recentes">Mais recentes</option>
+                            </select>
+                        </div>
+
+                        <div class="acoes-filtros">
+                            <button class="botao botao-dourado" type="submit">Pesquisar</button>
+                            <button class="botao botao-neutro" type="button" id="btn-limpar">Limpar filtros</button>
+                        </div>
+                    </form>
+                </aside>
+
+                <div class="resultados">
+                    <div class="resultados-cabecalho">
+                        <div>
+                            <span class="etiqueta etiqueta-escura">Resultados</span>
+                            <h2>Imóveis encontrados</h2>
+                        </div>
+                        <strong id="quantidade-resultados">0 imóveis</strong>
+                    </div>
+
+                    <p class="mensagem-status" id="status-catalogo" aria-live="polite">Carregando catálogo...</p>
+                    <div class="grade-imoveis grade-catalogo" id="lista-imoveis"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <div class="container rodape-conteudo">
+            <div>
+                <strong>Daniela Jacomelli Imóveis</strong>
+                <p>Vitrine imobiliária digital.</p>
+            </div>
+            <p>© 2026 Daniela Jacomelli. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

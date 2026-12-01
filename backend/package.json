@@ -1,0 +1,23 @@
+{
+  "name": "sistema-imobiliario-daniela-jacomelli",
+  "version": "1.0.0",
+  "description": "Backend do Sistema Imobiliario Daniela Jacomelli",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "sync": "node sync.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.23.3",
+    "sequelize": "^6.37.8"
+  }
+}
+

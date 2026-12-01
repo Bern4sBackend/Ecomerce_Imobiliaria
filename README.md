@@ -1,0 +1,170 @@
+# Sistema Imobiliário Daniela Jacomelli
+
+Projeto acadêmico full stack para divulgação e administração de imóveis. O sistema oferece catálogo público, filtros, favoritos e carrinho locais, contato com o corretor, seleções personalizadas por link e áreas privadas para cliente, corretor e administrador.
+
+O carrinho representa uma lista de interesse: não existem pagamento, venda, reserva automática, estoque ou entrega.
+
+## Tecnologias
+
+- Backend: Node.js, Express, Sequelize e MySQL
+- Autenticação: JSON Web Token (JWT) e senhas protegidas com bcrypt
+- Frontend: HTML5, CSS3, JavaScript puro e Fetch API
+- Integrações: ViaCEP, links `wa.me` e Chart.js por CDN
+- Testes de integração da API: REST Client em `backend/rest_client.http`
+
+## Funcionalidades
+
+- Cadastro de usuários com validação matemática do CPF, e-mail, telefone, senha e consulta de endereço pelo CEP
+- Login persistido no `localStorage` com perfis `CLIENTE`, `CORRETOR` e `ADMIN`
+- Catálogo público, detalhes, busca, filtros e ordenação de imóveis
+- Favoritos persistidos no `localStorage` do navegador
+- Carrinho de interesse persistido no `localStorage`, com quantidade, soma dos valores e contato agrupado por corretor
+- Contato pelo WhatsApp do corretor responsável pelo imóvel
+- Consulta e atualização do próprio perfil, troca de senha e autoexclusão protegida
+- CRUD administrativo de categorias, corretores e imóveis
+- Seleção de usuário existente no cadastro administrativo de corretor
+- Criação e consulta de seleções personalizadas por código exclusivo
+- Painel do corretor para gerar, copiar, consultar e excluir suas seleções
+- Dashboard administrativo com resumo e dois relatórios em Chart.js
+
+## Estrutura
+
+```text
+Ecomerce/
+├── backend/
+│   ├── controller/       # Regras das rotas e respostas HTTP
+│   ├── db/               # Conexão do Sequelize
+│   ├── middleware/       # Autenticação e autorização de ADMIN
+│   ├── models/           # Modelos e relacionamentos
+│   ├── index.js          # Rotas e inicialização da API
+│   ├── rest_client.http  # Testes de integração, validação e permissões
+│   └── sync.js           # Sincronização não destrutiva das tabelas
+├── frontend/
+│   ├── css/              # Estilos base, formulários, painéis e dashboard
+│   ├── html/             # Páginas públicas secundárias e áreas privadas
+│   ├── img/              # Imagens locais
+│   ├── js/               # Consumo da API e comportamento das páginas
+│   └── index.html        # Página inicial
+└── docs/                 # Documento de requisitos em Word e PDF
+```
+
+## Configuração do ambiente
+
+1. Crie o banco no MySQL:
+
+```sql
+CREATE DATABASE db_imobiliaria
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+2. Dentro de `backend`, copie `.env.example` para `.env`.
+3. Preencha o `.env` apenas na sua máquina:
+
+```env
+DB_NAME=db_imobiliaria
+DB_USER=root
+DB_PASSWORD=sua_senha_do_mysql
+DB_HOST=localhost
+DB_PORT=3306
+PORT=3000
+HOST=localhost
+JWT_SECRET=um_segredo_longo_unico_e_dificil_de_adivinhar
+```
+
+O arquivo `.env` está ignorado pelo Git. Nunca coloque senha real ou o segredo JWT no código, no README ou no `.env.example`.
+
+## Instalação e banco de dados
+
+No terminal:
+
+```bash
+cd backend
+npm install
+npm run sync
+```
+
+`npm run sync` usa `sequelize.sync()` sem `force: true`: cria o que estiver ausente sem apagar as tabelas existentes.
+
+Depois, inicie a API:
+
+```bash
+npm start
+```
+
+A resposta de `http://localhost:3000/` confirma que o backend está ativo.
+
+## Como executar o frontend
+
+Sirva a pasta `frontend` por um servidor HTTP local, por exemplo com a extensão Live Server do VS Code:
+
+1. Clique com o botão direito em `frontend/index.html`.
+2. Escolha **Open with Live Server**.
+3. Mantenha o backend em `http://localhost:3000`.
+
+Não abra as páginas apenas com duplo clique; um servidor local evita diferenças de origem e de caminhos entre navegadores.
+
+## Perfis de acesso
+
+- `CLIENTE`: é o tipo atribuído a todo cadastro público. Gerencia o próprio perfil e continua navegando pelo catálogo, favoritos e carrinho autenticado.
+- `CORRETOR`: possui um registro profissional associado em `corretores` e acessa o painel de seleções.
+- `ADMIN`: usa toda a navegação comum e também acessa dashboard, relatórios e CRUDs administrativos. Quando possui um perfil de corretor associado, também acessa o painel de seleções.
+
+O primeiro administrador deve ser preparado em ambiente local: cadastre um usuário normalmente e altere seu `tipo` para `ADMIN` no MySQL Workbench. Faça um novo login depois da alteração para receber um JWT com o tipo atualizado.
+
+Para criar um corretor, o administrador seleciona um usuário existente e informa CRECI e WhatsApp. A API administrativa retorna apenas ID, nome, e-mail e tipo para essa seleção. O backend cria o perfil profissional e ajusta o tipo do usuário para `CORRETOR` quando necessário.
+
+## Perfil do usuário
+
+O perfil é sempre identificado pelo ID do JWT, sem aceitar ID de usuário enviado pelo frontend. O usuário pode atualizar nome, e-mail, CPF, telefone e CEP, trocar a senha informando a senha atual e excluir a própria conta. E-mail e CPF continuam únicos, o CPF tem seus dígitos verificadores validados e o CEP é validado novamente no ViaCEP.
+
+Telefones e WhatsApps aceitam 10 ou 11 dígitos nacionais, ou 12/13 dígitos iniciados por `55`. Senhas devem possuir entre 8 e 72 caracteres.
+
+A exclusão exige a senha atual e é bloqueada quando um perfil de corretor ainda possui imóveis ou seleções. Nenhuma senha é armazenada no `localStorage`.
+
+## Seleção personalizada
+
+1. O corretor, ou um administrador que também possua perfil de corretor, entra em `frontend/html/corretor.html`.
+2. Filtra o catálogo e marca um ou mais imóveis.
+3. O frontend envia somente os IDs para `POST /selecoes` com o JWT.
+4. O backend identifica o corretor pelo usuário autenticado, valida os imóveis e gera um código único.
+5. O painel monta um link como `selecao.html?codigo=ABC123` para ser copiado.
+6. O cliente abre o link público e vê apenas os imóveis daquela seleção.
+
+## Relatórios
+
+O dashboard de `ADMIN` consulta endpoints protegidos para obter dados reais do MySQL:
+
+- imóveis por categoria;
+- imóveis por status;
+- totais de imóveis, corretores e categorias.
+
+O Chart.js recebe esses dados pelo `fetch()` e renderiza os gráficos no navegador. Não há valores fixos nos gráficos.
+
+## Carrinho, WhatsApp e favoritos
+
+O botão de WhatsApp usa o número cadastrado no perfil do corretor responsável pelo imóvel. O frontend remove caracteres de formatação, completa o código do Brasil quando necessário e monta um link `https://wa.me/` com mensagem codificada. O projeto não usa a API oficial do WhatsApp.
+
+O sistema não realiza venda nem negociação financeira internamente: o atendimento e a negociação acontecem externamente pelo WhatsApp entre cliente e corretor.
+
+Os favoritos armazenam apenas IDs de imóveis no `localStorage`; por isso permanecem no mesmo navegador após fechar ou atualizar a página, sem criar tabela no banco.
+
+O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir `frontend/html/carrinho.html`, os dados atuais são consultados na API. A finalização agrupa os imóveis por corretor e gera uma conversa de WhatsApp para cada contato válido, com títulos, valores e links. Itens sem contato são informados ao visitante.
+
+## Novos endpoints de conta e administração
+
+- `PATCH /usuarios/perfil`: atualiza somente a conta identificada pelo JWT.
+- `PATCH /usuarios/perfil/senha`: valida a senha atual e grava um novo hash bcrypt.
+- `DELETE /usuarios/perfil`: valida a senha, os relacionamentos e exclui a própria conta.
+- `GET /usuarios/admin-opcoes`: lista somente ID, nome, e-mail e tipo para `ADMIN`.
+
+## Testes
+
+Use `backend/rest_client.http` na ordem indicada no próprio arquivo. A coleção cobre fluxos bem-sucedidos, validação matemática do CPF, tokens ausentes ou inválidos, bloqueios por perfil, relacionamentos protegidos e limpeza dos dados de teste. Tokens e IDs são capturados automaticamente pelo REST Client.
+
+## Documentação
+
+- [Requisitos do Sistema em Word](docs/Requisitos%20do%20Sistema.docx)
+- [Requisitos do Sistema em PDF](docs/Requisitos%20do%20Sistema.pdf)
+- [Diagrama de Classes](docs/diagramas/diagrama-classes.png)
+- [Diagrama de Casos de Uso](docs/diagramas/diagrama-casos-de-uso.png)

@@ -1,0 +1,236 @@
+.pagina-acesso {
+  min-height: calc(100vh - 78px);
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+  background:
+    radial-gradient(circle at 14% 20%, rgba(197, 161, 90, 0.14), transparent 28%),
+    linear-gradient(135deg, var(--azul-950), var(--azul-800));
+}
+
+.cartao-acesso {
+  width: min(100%, 940px);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  background: var(--branco);
+  border: 1px solid rgba(197, 161, 90, 0.4);
+  border-radius: 20px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.25);
+}
+
+.acesso-apresentacao {
+  padding: 58px 45px;
+  color: var(--branco);
+  background: linear-gradient(145deg, var(--azul-900), var(--azul-700));
+}
+
+.acesso-apresentacao h1,
+.acesso-formulario h2,
+.formulario-cabecalho h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.acesso-apresentacao h1 {
+  font-size: clamp(2.3rem, 5vw, 3.6rem);
+}
+
+.acesso-apresentacao p {
+  color: rgba(255, 255, 255, 0.73);
+}
+
+.acesso-formulario {
+  padding: 50px 48px;
+}
+
+.acesso-formulario h2 {
+  margin-bottom: 25px;
+  color: var(--azul-900);
+  font-size: 2rem;
+}
+
+.acesso-formulario .mensagem-status {
+  margin-bottom: 18px;
+  padding: 13px;
+}
+
+.acesso-alternativa {
+  margin: 24px 0 0;
+  color: var(--cinza-500);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.acesso-alternativa a {
+  color: #92702f;
+  font-weight: 700;
+}
+
+.pagina-formulario {
+  padding-block: 65px 90px;
+}
+
+.formulario-publico {
+  max-width: 880px;
+  padding: 42px;
+  background: var(--branco);
+  border: 1px solid #e0e5ea;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.formulario-cabecalho {
+  margin-bottom: 30px;
+}
+
+.formulario-cabecalho h1 {
+  color: var(--azul-900);
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.formulario-cabecalho p {
+  margin: 10px 0 0;
+  color: var(--cinza-500);
+}
+
+.perfil-cartao {
+  max-width: 900px;
+  padding: 38px;
+  background: var(--branco);
+  border: 1px solid #e0e5ea;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.perfil-layout {
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.75fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.perfil-layout > .perfil-cartao:first-of-type {
+  grid-row: span 2;
+}
+
+.perfil-secao-cabecalho {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.perfil-secao-cabecalho h2 {
+  margin: 0;
+  color: var(--azul-900);
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+.perfil-tipo {
+  padding: 5px 10px;
+  color: var(--azul-950);
+  background: var(--dourado);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.perfil-cartao .mensagem-status {
+  margin-bottom: 18px;
+  padding: 13px;
+}
+
+.perfil-perigo {
+  color: var(--branco);
+  background: #5d1e26;
+  border-color: #8a2932;
+}
+
+.perfil-perigo .etiqueta,
+.perfil-perigo .perfil-secao-cabecalho h2,
+.perfil-perigo .campo label {
+  color: var(--branco);
+}
+
+.perfil-perigo > p {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.perfil-dados {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.perfil-dados div {
+  padding: 18px;
+  background: var(--fundo);
+  border-left: 3px solid var(--dourado);
+  border-radius: 6px;
+}
+
+.perfil-dados dt {
+  color: var(--cinza-500);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.perfil-dados dd {
+  margin: 4px 0 0;
+  color: var(--azul-900);
+  font-weight: 700;
+}
+
+.perfil-endereco {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 680px) {
+  .pagina-acesso {
+    min-height: auto;
+    padding: 28px 14px;
+  }
+
+  .cartao-acesso {
+    grid-template-columns: 1fr;
+  }
+
+  .acesso-apresentacao,
+  .acesso-formulario {
+    padding: 34px 26px;
+  }
+
+  .pagina-formulario {
+    padding-block: 32px 58px;
+  }
+
+  .formulario-publico,
+  .perfil-cartao {
+    padding: 26px 20px;
+  }
+
+  .perfil-dados {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-layout > .perfil-cartao:first-of-type {
+    grid-row: auto;
+  }
+
+  .perfil-endereco {
+    grid-column: 1;
+  }
+}

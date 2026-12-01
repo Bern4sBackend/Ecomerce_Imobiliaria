@@ -1,0 +1,366 @@
+@URL = http://localhost:3000
+@ADMIN_EMAIL = admin@email.com
+@ADMIN_SENHA = Senha@123
+@CLIENTE_EMAIL = cliente.teste@email.com
+@CLIENTE_SENHA = Senha@123
+@CORRETOR_EMAIL = corretor.teste@email.com
+@CORRETOR_SENHA = Senha@123
+
+### Testes de integração - Sistema Imobiliário Daniela Jacomelli
+### Requisitos:
+### 1. Execute npm run sync e npm start dentro de backend.
+### 2. Prepare previamente um usuário ADMIN com as credenciais acima.
+### 3. Use um banco limpo ou altere os e-mails, CPFs e CRECIs antes de repetir a coleção.
+### 4. Execute as requisições na ordem. Tokens e IDs são capturados automaticamente.
+
+### ============================================================
+### SERVIDOR, CADASTRO E VALIDAÇÕES
+### ============================================================
+
+### 1. Verificar servidor - esperado: 200
+GET {{URL}}/
+
+### 2. Rejeitar CPF matematicamente inválido - esperado: 400
+POST {{URL}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "CPF Inválido",
+  "email": "cpf.invalido@email.com",
+  "senha": "Senha@123",
+  "cpf": "11111111111",
+  "telefone": "48999990000",
+  "cep": "01001000"
+}
+
+### 3. Cadastrar cliente - esperado: 201
+POST {{URL}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Cliente Teste",
+  "email": "{{CLIENTE_EMAIL}}",
+  "senha": "{{CLIENTE_SENHA}}",
+  "cpf": "52998224725",
+  "telefone": "48999990000",
+  "cep": "01001000"
+}
+
+### 4. Rejeitar e-mail duplicado - esperado: 409
+POST {{URL}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Cliente Duplicado",
+  "email": "{{CLIENTE_EMAIL}}",
+  "senha": "{{CLIENTE_SENHA}}",
+  "cpf": "39053344705",
+  "telefone": "48999990001",
+  "cep": "01001000"
+}
+
+### 5. Login do cliente - esperado: 200
+# @name loginCliente
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "{{CLIENTE_EMAIL}}",
+  "senha": "{{CLIENTE_SENHA}}"
+}
+
+> {%
+if (response.status === 200) {
+  client.global.set("TOKEN_CLIENTE", response.body.token)
+}
+%}
+
+### 6. Bloquear perfil sem token - esperado: 401
+GET {{URL}}/usuarios/perfil
+
+### 7. Bloquear token inválido - esperado: 401
+GET {{URL}}/usuarios/perfil
+Authorization: Bearer token.invalido.teste
+
+### 8. Consultar perfil do cliente - esperado: 200
+GET {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CLIENTE}}
+
+### 9. Rejeitar atualização com CPF inválido - esperado: 400
+PATCH {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CLIENTE}}
+Content-Type: application/json
+
+{
+  "cpf": "12345678901"
+}
+
+### 10. Atualizar telefone do cliente - esperado: 200
+PATCH {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CLIENTE}}
+Content-Type: application/json
+
+{
+  "telefone": "48999998888"
+}
+
+### 11. Cadastrar usuário que será corretor - esperado: 201
+POST {{URL}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Corretor Teste",
+  "email": "{{CORRETOR_EMAIL}}",
+  "senha": "{{CORRETOR_SENHA}}",
+  "cpf": "11144477735",
+  "telefone": "48999991111",
+  "cep": "01001000"
+}
+
+### ============================================================
+### ADMINISTRAÇÃO E PERMISSÕES
+### ============================================================
+
+### 12. Login do administrador - esperado: 200
+# @name loginAdmin
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "{{ADMIN_EMAIL}}",
+  "senha": "{{ADMIN_SENHA}}"
+}
+
+> {%
+if (response.status === 200) {
+  client.global.set("TOKEN_ADMIN", response.body.token)
+  client.global.set("ADMIN_POSSUI_PERFIL_CORRETOR", String(response.body.usuario.possuiPerfilCorretor))
+}
+%}
+
+### 13. Bloquear cliente em rota administrativa - esperado: 403
+GET {{URL}}/usuarios/admin-opcoes
+Authorization: Bearer {{TOKEN_CLIENTE}}
+
+### 14. Localizar usuário do futuro corretor - esperado: 200
+# @name opcoesUsuarios
+GET {{URL}}/usuarios/admin-opcoes
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+> {%
+if (response.status === 200) {
+  const usuario = response.body.find((item) => item.email === "corretor.teste@email.com")
+  if (usuario) client.global.set("USUARIO_CORRETOR_ID", String(usuario.id))
+}
+%}
+
+### 15. Cadastrar categoria - esperado: 201
+# @name cadastrarCategoria
+POST {{URL}}/categorias
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "nome": "Apartamento Teste"
+}
+
+> {%
+if (response.status === 201) {
+  client.global.set("CATEGORIA_ID", String(response.body.dados.id))
+}
+%}
+
+### 16. Rejeitar categoria duplicada - esperado: 409
+POST {{URL}}/categorias
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "nome": "Apartamento Teste"
+}
+
+### 17. Cadastrar perfil do corretor - esperado: 201
+# @name cadastrarCorretor
+POST {{URL}}/corretores
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "usuario_id": {{USUARIO_CORRETOR_ID}},
+  "creci": "CRECI-TESTE-001",
+  "whatsapp": "5548999991111"
+}
+
+> {%
+if (response.status === 201) {
+  client.global.set("CORRETOR_ID", String(response.body.dados.id))
+}
+%}
+
+### 18. Listar corretores como ADMIN - esperado: 200
+GET {{URL}}/corretores
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 19. Bloquear cliente no cadastro de imóvel - esperado: 403
+POST {{URL}}/imoveis
+Authorization: Bearer {{TOKEN_CLIENTE}}
+Content-Type: application/json
+
+{
+  "titulo": "Imóvel não autorizado"
+}
+
+### 20. Cadastrar imóvel - esperado: 201
+# @name cadastrarImovel
+POST {{URL}}/imoveis
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "titulo": "Apartamento Central Teste",
+  "descricao": "Apartamento utilizado nos testes de integração.",
+  "valor": 450000,
+  "quartos": 2,
+  "banheiros": 2,
+  "area_m2": 85.5,
+  "cep": "01001000",
+  "rua": "Praça da Sé",
+  "bairro": "Sé",
+  "cidade": "São Paulo",
+  "status": "DISPONIVEL",
+  "categoria_id": {{CATEGORIA_ID}},
+  "corretor_id": {{CORRETOR_ID}},
+  "destaque": true
+}
+
+> {%
+if (response.status === 201) {
+  client.global.set("IMOVEL_ID", String(response.body.dados.id))
+}
+%}
+
+### 21. Atualizar imóvel parcialmente - esperado: 200
+PATCH {{URL}}/imoveis/{{IMOVEL_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "valor": 475000,
+  "status": "RESERVADO"
+}
+
+### 22. Listar catálogo público - esperado: 200
+GET {{URL}}/imoveis
+
+### 23. Buscar e ordenar imóveis - esperado: 200
+GET {{URL}}/imoveis/buscar?cidade=S%C3%A3o%20Paulo&quartos=2&ordenar=menor-preco
+
+### 24. Consultar imóvel inexistente - esperado: 404
+GET {{URL}}/imoveis/999999999
+
+### 25. Bloquear relatório para cliente - esperado: 403
+GET {{URL}}/relatorios/resumo
+Authorization: Bearer {{TOKEN_CLIENTE}}
+
+### 26. Consultar resumo administrativo - esperado: 200
+GET {{URL}}/relatorios/resumo
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 27. Consultar imóveis por categoria - esperado: 200
+GET {{URL}}/relatorios/imoveis-por-categoria
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 28. Consultar imóveis por status - esperado: 200
+GET {{URL}}/relatorios/imoveis-por-status
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ============================================================
+### CORRETOR E SELEÇÕES PERSONALIZADAS
+### ============================================================
+
+### 29. Login do corretor após a promoção - esperado: 200
+# @name loginCorretor
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "{{CORRETOR_EMAIL}}",
+  "senha": "{{CORRETOR_SENHA}}"
+}
+
+> {%
+if (response.status === 200) {
+  client.global.set("TOKEN_CORRETOR", response.body.token)
+}
+%}
+
+### 30. Criar seleção - esperado: 201
+# @name criarSelecao
+POST {{URL}}/selecoes
+Authorization: Bearer {{TOKEN_CORRETOR}}
+Content-Type: application/json
+
+{
+  "imoveis": [{{IMOVEL_ID}}]
+}
+
+> {%
+if (response.status === 201) {
+  client.global.set("SELECAO_ID", String(response.body.dados.id))
+  client.global.set("SELECAO_CODIGO", response.body.dados.codigo)
+}
+%}
+
+### 31. Rejeitar imóvel repetido na seleção - esperado: 400
+POST {{URL}}/selecoes
+Authorization: Bearer {{TOKEN_CORRETOR}}
+Content-Type: application/json
+
+{
+  "imoveis": [{{IMOVEL_ID}}, {{IMOVEL_ID}}]
+}
+
+### 32. Listar seleções do corretor - esperado: 200
+GET {{URL}}/selecoes/minhas
+Authorization: Bearer {{TOKEN_CORRETOR}}
+
+### 33. Consultar seleção pelo link público - esperado: 200
+GET {{URL}}/selecoes/{{SELECAO_CODIGO}}
+
+### 34. Bloquear cliente ao excluir seleção - esperado: 403
+DELETE {{URL}}/selecoes/{{SELECAO_ID}}
+Authorization: Bearer {{TOKEN_CLIENTE}}
+
+### 35. Bloquear exclusão de imóvel usado em seleção - esperado: 409
+DELETE {{URL}}/imoveis/{{IMOVEL_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 36. Excluir a própria seleção - esperado: 200
+DELETE {{URL}}/selecoes/{{SELECAO_ID}}
+Authorization: Bearer {{TOKEN_CORRETOR}}
+
+### ============================================================
+### LIMPEZA DOS DADOS DE TESTE
+### ============================================================
+
+### 37. Excluir imóvel - esperado: 200
+DELETE {{URL}}/imoveis/{{IMOVEL_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 38. Excluir corretor - esperado: 200
+DELETE {{URL}}/corretores/{{CORRETOR_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 39. Excluir categoria - esperado: 200
+DELETE {{URL}}/categorias/{{CATEGORIA_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### ============================================================
+### TESTE MANUAL: ADMIN COM PERFIL DE CORRETOR
+### ============================================================
+
+### Para validar a permissão combinada:
+### 1. No painel administrativo, associe o próprio usuário ADMIN a um perfil de corretor.
+### 2. Saia e faça login novamente para atualizar possuiPerfilCorretor no localStorage.
+### 3. Confirme que o link Seleções aparece no painel e abre corretor.html.
+### 4. Sem perfil de corretor, o link deve permanecer oculto e o backend deve responder 403.

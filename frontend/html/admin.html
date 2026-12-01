@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel administrativo Daniela Jacomelli Imóveis.">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/paineis.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>protegerPagina(['ADMIN'])</script>
+    <script src="../js/componentes.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/admin.js" defer></script>
+    <title>Painel administrativo | Daniela Jacomelli Imóveis</title>
+</head>
+<body>
+    <header class="cabecalho cabecalho-privado">
+        <div class="container cabecalho-conteudo">
+            <a class="marca" href="../index.html">
+                <span class="marca-simbolo">DJ</span>
+                <span class="marca-texto"><strong>Daniela Jacomelli</strong><small>Administração</small></span>
+            </a>
+            <nav class="navegacao navegacao-privada" aria-label="Área administrativa">
+                <a href="../index.html">Início</a>
+                <a href="./catalogo.html">Catálogo</a>
+                <a href="./favoritos.html">Favoritos</a>
+                <a href="./carrinho.html">Carrinho</a>
+                <a href="./corretor.html" data-requer-perfil-corretor hidden>Seleções</a>
+                <a href="./admin.html" aria-current="page">Administração</a>
+                <a href="./perfil.html">Perfil</a>
+                <button class="botao-sair" type="button" data-logout>Sair</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="cabecalho-pagina">
+            <div class="container">
+                <span class="etiqueta">Gestão do sistema</span>
+                <h1>Painel administrativo</h1>
+                <p>Gerencie categorias, corretores e imóveis utilizando as regras existentes no backend.</p>
+            </div>
+        </section>
+
+        <nav class="atalhos-admin" aria-label="Seções administrativas">
+            <div class="container">
+                <a href="#dashboard-admin">Dashboard</a>
+                <a href="#categorias-admin">Categorias</a>
+                <a href="#corretores-admin">Corretores</a>
+                <a href="#imoveis-admin">Imóveis</a>
+            </div>
+        </nav>
+
+        <section class="secao-dashboard" id="dashboard-admin">
+            <div class="container">
+                <div class="secao-admin-cabecalho">
+                    <div><span class="etiqueta etiqueta-escura">Visão geral</span><h2>Dashboard</h2></div>
+                </div>
+                <p class="mensagem-status" id="mensagem-dashboard" aria-live="polite">Carregando indicadores...</p>
+
+                <div class="cards-dashboard" id="cards-dashboard" hidden>
+                    <article class="card-indicador"><span>Total de imóveis</span><strong id="total-imoveis-dashboard">0</strong></article>
+                    <article class="card-indicador indicador-disponivel"><span>Disponíveis</span><strong id="disponiveis-dashboard">0</strong></article>
+                    <article class="card-indicador indicador-reservado"><span>Reservados</span><strong id="reservados-dashboard">0</strong></article>
+                    <article class="card-indicador indicador-vendido"><span>Vendidos</span><strong id="vendidos-dashboard">0</strong></article>
+                    <article class="card-indicador"><span>Corretores</span><strong id="total-corretores-dashboard">0</strong></article>
+                    <article class="card-indicador"><span>Categorias</span><strong id="total-categorias-dashboard">0</strong></article>
+                </div>
+
+                <div class="graficos-dashboard" id="graficos-dashboard" hidden>
+                    <article class="card-grafico">
+                        <div><span class="etiqueta etiqueta-escura">Distribuição</span><h3>Imóveis por categoria</h3></div>
+                        <div class="grafico-container"><canvas id="grafico-categorias"></canvas></div>
+                    </article>
+                    <article class="card-grafico">
+                        <div><span class="etiqueta etiqueta-escura">Situação atual</span><h3>Imóveis por status</h3></div>
+                        <div class="grafico-container"><canvas id="grafico-status"></canvas></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="secao-admin" id="categorias-admin">
+            <div class="container">
+                <div class="secao-admin-cabecalho"><div><span class="etiqueta etiqueta-escura">Organização</span><h2>Categorias</h2></div></div>
+                <p class="mensagem-status" id="mensagem-categorias-admin" aria-live="polite" hidden></p>
+                <div class="admin-grid">
+                    <form class="formulario-admin" id="form-categoria-admin">
+                        <input type="hidden" id="categoria-admin-id">
+                        <h3 id="titulo-form-categoria">Nova categoria</h3>
+                        <div class="campo"><label for="categoria-admin-nome">Nome</label><input type="text" id="categoria-admin-nome" required></div>
+                        <div class="formulario-acoes"><button class="botao botao-dourado" type="submit">Salvar</button><button class="botao botao-neutro" type="button" id="cancelar-categoria" hidden>Cancelar edição</button></div>
+                    </form>
+                    <div class="tabela-responsiva">
+                        <table class="tabela-admin"><thead><tr><th>ID</th><th>Nome</th><th>Ações</th></tr></thead><tbody id="lista-categorias-admin"></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="secao-admin secao-clara" id="corretores-admin">
+            <div class="container">
+                <div class="secao-admin-cabecalho"><div><span class="etiqueta etiqueta-escura">Equipe</span><h2>Corretores</h2></div></div>
+                <p class="mensagem-status" id="mensagem-corretores-admin" aria-live="polite" hidden></p>
+                <div class="admin-grid">
+                    <form class="formulario-admin" id="form-corretor-admin">
+                        <input type="hidden" id="corretor-admin-id">
+                        <h3 id="titulo-form-corretor">Novo corretor</h3>
+                        <p class="ajuda-formulario">Selecione um usuário existente. O backend fará a associação e atualizará o tipo quando necessário.</p>
+                        <div class="campo"><label for="corretor-usuario-id">Usuário</label><select id="corretor-usuario-id" required><option value="">Selecione</option></select></div>
+                        <div class="campo"><label for="corretor-creci">CRECI</label><input type="text" id="corretor-creci" required></div>
+                        <div class="campo"><label for="corretor-whatsapp">WhatsApp</label><input type="tel" id="corretor-whatsapp" required></div>
+                        <div class="formulario-acoes"><button class="botao botao-dourado" type="submit">Salvar</button><button class="botao botao-neutro" type="button" id="cancelar-corretor" hidden>Cancelar edição</button></div>
+                    </form>
+                    <div class="tabela-responsiva">
+                        <table class="tabela-admin"><thead><tr><th>ID</th><th>Usuário</th><th>CRECI</th><th>WhatsApp</th><th>Ações</th></tr></thead><tbody id="lista-corretores-admin"></tbody></table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="secao-admin" id="imoveis-admin">
+            <div class="container">
+                <div class="secao-admin-cabecalho"><div><span class="etiqueta etiqueta-escura">Portfólio</span><h2>Imóveis</h2></div></div>
+                <p class="mensagem-status" id="mensagem-imoveis-admin" aria-live="polite" hidden></p>
+                <form class="formulario-admin formulario-imovel-admin" id="form-imovel-admin">
+                    <input type="hidden" id="imovel-admin-id">
+                    <h3 id="titulo-form-imovel">Novo imóvel</h3>
+                    <div class="formulario-grid">
+                        <div class="campo campo-largo"><label for="imovel-titulo">Título</label><input type="text" id="imovel-titulo" required></div>
+                        <div class="campo campo-largo"><label for="imovel-descricao">Descrição</label><textarea id="imovel-descricao" rows="4" required></textarea></div>
+                        <div class="campo"><label for="imovel-valor">Valor</label><input type="number" id="imovel-valor" min="0.01" step="0.01" required></div>
+                        <div class="campo"><label for="imovel-area">Área em m²</label><input type="number" id="imovel-area" min="0.01" step="0.01" required></div>
+                        <div class="campo"><label for="imovel-quartos">Quartos</label><input type="number" id="imovel-quartos" min="0" required></div>
+                        <div class="campo"><label for="imovel-banheiros">Banheiros</label><input type="number" id="imovel-banheiros" min="0" required></div>
+                        <div class="campo"><label for="imovel-cep">CEP</label><input type="text" id="imovel-cep" maxlength="9" required></div>
+                        <div class="campo"><label for="imovel-rua">Rua</label><input type="text" id="imovel-rua" required></div>
+                        <div class="campo"><label for="imovel-bairro">Bairro</label><input type="text" id="imovel-bairro" required></div>
+                        <div class="campo"><label for="imovel-cidade">Cidade</label><input type="text" id="imovel-cidade" required></div>
+                        <div class="campo"><label for="imovel-status">Status</label><select id="imovel-status" required><option value="DISPONIVEL">Disponível</option><option value="RESERVADO">Reservado</option><option value="VENDIDO">Vendido</option></select></div>
+                        <div class="campo"><label for="imovel-categoria">Categoria</label><select id="imovel-categoria" required></select></div>
+                        <div class="campo"><label for="imovel-corretor">Corretor</label><select id="imovel-corretor" required></select></div>
+                        <div class="campo"><label for="imovel-imagem">URL da imagem</label><input type="url" id="imovel-imagem"></div>
+                        <label class="campo-checkbox"><input type="checkbox" id="imovel-destaque"><span>Marcar como destaque</span></label>
+                    </div>
+                    <div class="formulario-acoes"><button class="botao botao-dourado" type="submit">Salvar imóvel</button><button class="botao botao-neutro" type="button" id="cancelar-imovel" hidden>Cancelar edição</button></div>
+                </form>
+
+                <div class="tabela-responsiva tabela-imoveis-admin">
+                    <table class="tabela-admin"><thead><tr><th>ID</th><th>Imóvel</th><th>Categoria</th><th>Valor</th><th>Status</th><th>Destaque</th><th>Ações</th></tr></thead><tbody id="lista-imoveis-admin"></tbody></table>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

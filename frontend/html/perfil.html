@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Perfil do usuário Daniela Jacomelli Imóveis.">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/formularios.css">
+    <script src="../js/config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>protegerPagina()</script>
+    <script src="../js/perfil.js" defer></script>
+    <title>Meu perfil | Daniela Jacomelli Imóveis</title>
+</head>
+<body>
+    <header class="cabecalho cabecalho-privado">
+        <div class="container cabecalho-conteudo">
+            <a class="marca" href="../index.html">
+                <span class="marca-simbolo">DJ</span>
+                <span class="marca-texto"><strong>Daniela Jacomelli</strong><small>Área privada</small></span>
+            </a>
+            <nav class="navegacao navegacao-privada" aria-label="Área privada">
+                <a href="../index.html">Início</a>
+                <a href="./catalogo.html">Catálogo</a>
+                <a href="./favoritos.html">Favoritos</a>
+                <a href="./carrinho.html">Carrinho</a>
+                <a href="./perfil.html" aria-current="page">Perfil</a>
+                <a href="#" id="link-painel">Painel</a>
+                <button class="botao-sair" type="button" data-logout>Sair</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="cabecalho-pagina">
+            <div class="container">
+                <span class="etiqueta">Área privada</span>
+                <h1>Meu perfil</h1>
+                <p>Consulte e gerencie os dados associados à sua conta.</p>
+            </div>
+        </section>
+        <section class="secao">
+            <div class="container perfil-layout">
+                <p class="mensagem-status campo-largo" id="status-perfil" aria-live="polite">Carregando perfil...</p>
+
+                <section class="perfil-cartao" id="perfil-dados" hidden>
+                    <div class="perfil-secao-cabecalho">
+                        <div><span class="etiqueta etiqueta-escura">Dados pessoais</span><h2>Informações da conta</h2></div>
+                        <span class="perfil-tipo" id="perfil-tipo"></span>
+                    </div>
+                    <p class="mensagem-status" id="mensagem-dados" aria-live="polite" hidden></p>
+                    <form id="form-perfil" class="formulario-grid">
+                        <div class="campo campo-largo"><label for="perfil-nome">Nome completo</label><input type="text" id="perfil-nome" autocomplete="name" required></div>
+                        <div class="campo"><label for="perfil-email">E-mail</label><input type="email" id="perfil-email" autocomplete="email" required></div>
+                        <div class="campo"><label for="perfil-cpf">CPF</label><input type="text" id="perfil-cpf" inputmode="numeric" maxlength="14" required></div>
+                        <div class="campo"><label for="perfil-telefone">Telefone</label><input type="tel" id="perfil-telefone" autocomplete="tel" required></div>
+                        <div class="campo"><label for="perfil-cep">CEP</label><input type="text" id="perfil-cep" inputmode="numeric" maxlength="9" required></div>
+                        <div class="campo"><label for="perfil-rua">Rua</label><input type="text" id="perfil-rua" readonly></div>
+                        <div class="campo"><label for="perfil-bairro">Bairro</label><input type="text" id="perfil-bairro" readonly></div>
+                        <div class="campo"><label for="perfil-cidade">Cidade</label><input type="text" id="perfil-cidade" readonly></div>
+                        <div class="formulario-acoes campo-largo">
+                            <button class="botao botao-dourado" type="submit" id="btn-salvar-perfil">Salvar alterações</button>
+                            <button class="botao botao-neutro" type="button" id="btn-cancelar-perfil">Cancelar</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="perfil-cartao">
+                    <div class="perfil-secao-cabecalho"><div><span class="etiqueta etiqueta-escura">Segurança</span><h2>Alterar senha</h2></div></div>
+                    <p class="mensagem-status" id="mensagem-senha" aria-live="polite" hidden></p>
+                    <form id="form-senha">
+                        <div class="campo"><label for="senha-atual">Senha atual</label><input type="password" id="senha-atual" autocomplete="current-password" required></div>
+                        <div class="campo"><label for="nova-senha">Nova senha</label><input type="password" id="nova-senha" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+                        <div class="campo"><label for="confirmacao-senha">Confirmar nova senha</label><input type="password" id="confirmacao-senha" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+                        <button class="botao botao-azul" type="submit" id="btn-alterar-senha">Alterar senha</button>
+                    </form>
+                </section>
+
+                <section class="perfil-cartao perfil-perigo">
+                    <div class="perfil-secao-cabecalho"><div><span class="etiqueta">Zona de cuidado</span><h2>Excluir conta</h2></div></div>
+                    <p>A exclusão é permanente. Contas com imóveis ou seleções vinculados não podem ser apagadas.</p>
+                    <p class="mensagem-status" id="mensagem-exclusao" aria-live="polite" hidden></p>
+                    <form id="form-exclusao">
+                        <div class="campo"><label for="senha-exclusao">Confirme sua senha atual</label><input type="password" id="senha-exclusao" autocomplete="current-password" required></div>
+                        <button class="botao botao-perigo" type="submit" id="btn-excluir-conta">Excluir minha conta</button>
+                    </form>
+                </section>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

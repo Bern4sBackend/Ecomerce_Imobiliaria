@@ -1,0 +1,107 @@
+.secao-carrinho {
+  min-height: 520px;
+}
+
+.carrinho-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 30px;
+}
+
+.carrinho-conteudo {
+  min-width: 0;
+}
+
+.carrinho-conteudo .grade-imoveis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resumo-carrinho {
+  position: sticky;
+  top: 24px;
+  padding: 26px;
+  background: var(--branco);
+  border: 1px solid #dde3e8;
+  border-top: 4px solid var(--dourado);
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+}
+
+.resumo-carrinho h2,
+.resumo-carrinho h3 {
+  margin: 0;
+  color: var(--azul-900);
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+.resumo-carrinho dl {
+  margin: 22px 0;
+  display: grid;
+  gap: 12px;
+}
+
+.resumo-carrinho dl div {
+  padding-bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid var(--cinza-100);
+}
+
+.resumo-carrinho dt {
+  color: var(--cinza-500);
+  font-size: 0.85rem;
+}
+
+.resumo-carrinho dd {
+  margin: 0;
+  color: var(--azul-900);
+  font-weight: 800;
+  text-align: right;
+}
+
+.resumo-carrinho > p {
+  color: var(--cinza-500);
+  font-size: 0.86rem;
+}
+
+.botao-largo {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.contatos-carrinho {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--cinza-300);
+}
+
+.contatos-carrinho > p {
+  margin: 7px 0 14px;
+  color: var(--cinza-500);
+  font-size: 0.84rem;
+}
+
+#lista-contatos-carrinho {
+  display: grid;
+  gap: 8px;
+}
+
+@media (max-width: 920px) {
+  .carrinho-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .resumo-carrinho {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .carrinho-conteudo .grade-imoveis {
+    grid-template-columns: 1fr;
+  }
+}
