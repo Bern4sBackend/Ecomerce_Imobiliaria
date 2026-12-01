@@ -48,7 +48,7 @@ app.get('/selecoes/:codigo', selecaoController.consultarPorCodigo)
 
 app.get('/', (req, res) => {
     res.status(200).json({
-        message: 'Sistema Imobiliario Daniela Jacomelli esta rodando!'
+        message: 'Portal Imobiliario esta rodando!'
     })
 })
 // -------------------------------------------

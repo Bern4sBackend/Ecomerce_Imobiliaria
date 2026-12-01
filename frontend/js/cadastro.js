@@ -21,8 +21,8 @@ async function preencherEnderecoVisual() {
 
         if (!resposta.ok || endereco.erro) return
 
-        document.getElementById('rua').value = endereco.logradouro || ''
-        document.getElementById('bairro').value = endereco.bairro || ''
+        document.getElementById('rua').value = endereco.logradouro || 'Não informado pelo CEP'
+        document.getElementById('bairro').value = endereco.bairro || 'Não informado pelo CEP'
         document.getElementById('cidade').value = endereco.localidade || ''
     } catch (err) {
         console.error('Não foi possível preencher o endereço visualmente:', err)

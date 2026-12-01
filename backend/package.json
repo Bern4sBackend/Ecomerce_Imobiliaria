@@ -1,7 +1,7 @@
 {
-  "name": "sistema-imobiliario-daniela-jacomelli",
+  "name": "portal-imobiliario",
   "version": "1.0.0",
-  "description": "Backend do Sistema Imobiliario Daniela Jacomelli",
+  "description": "Backend do Portal Imobiliario",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

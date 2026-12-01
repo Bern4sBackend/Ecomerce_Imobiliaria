@@ -25,9 +25,9 @@ async function consultarCep(cep) {
     }
 
     return {
-        rua: endereco.logradouro,
-        bairro: endereco.bairro,
-        cidade: endereco.localidade
+        rua: String(endereco.logradouro || '').trim() || 'Não informado',
+        bairro: String(endereco.bairro || '').trim() || 'Não informado',
+        cidade: String(endereco.localidade || '').trim()
     }
 }
 
@@ -90,8 +90,8 @@ const cadastrar = async (req, res) => {
             return res.status(502).json({ message: 'Não foi possível consultar o CEP!' })
         }
 
-        if (!endereco || !endereco.rua || !endereco.bairro || !endereco.cidade) {
-            return res.status(400).json({ message: 'CEP inválido ou sem endereço completo!' })
+        if (!endereco || !endereco.cidade) {
+            return res.status(400).json({ message: 'CEP inválido!' })
         }
 
         const senhaCriptografada = await bcrypt.hash(String(valores.senha), 10)
@@ -234,8 +234,8 @@ const atualizarPerfil = async (req, res) => {
                 return res.status(502).json({ message: 'Não foi possível consultar o CEP!' })
             }
 
-            if (!endereco || !endereco.rua || !endereco.bairro || !endereco.cidade) {
-                return res.status(400).json({ message: 'CEP inválido ou sem endereço completo!' })
+            if (!endereco || !endereco.cidade) {
+                return res.status(400).json({ message: 'CEP inválido!' })
             }
 
             Object.assign(dados, { cep: cep, ...endereco })
