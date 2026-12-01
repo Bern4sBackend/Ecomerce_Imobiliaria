@@ -10,7 +10,7 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Autenticação: JSON Web Token (JWT) e senhas protegidas com bcrypt
 - Frontend: HTML5, CSS3, JavaScript puro e Fetch API
 - Integrações: ViaCEP, links `wa.me` e Chart.js por CDN
-- Testes de integração da API: REST Client em `backend/rest_client.http`
+- Testes funcionais da API: REST Client em `backend/teste.http`
 
 ## Funcionalidades
 
@@ -37,7 +37,7 @@ Ecomerce/
 │   ├── middleware/       # Autenticação e autorização de ADMIN
 │   ├── models/           # Modelos e relacionamentos
 │   ├── index.js          # Rotas e inicialização da API
-│   ├── rest_client.http  # Testes de integração, validação e permissões
+│   ├── teste.http        # Testes funcionais executados manualmente em ordem
 │   └── sync.js           # Sincronização não destrutiva das tabelas
 ├── frontend/
 │   ├── css/              # Estilos base, formulários, painéis e dashboard
@@ -160,7 +160,7 @@ O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir 
 
 ## Testes
 
-Use `backend/rest_client.http` na ordem indicada no próprio arquivo. A coleção cobre fluxos bem-sucedidos, validação matemática do CPF, tokens ausentes ou inválidos, bloqueios por perfil, relacionamentos protegidos e limpeza dos dados de teste. Tokens e IDs são capturados automaticamente pelo REST Client.
+Use `backend/teste.http` na ordem indicada no próprio arquivo. Após cada cadastro ou login, copie os tokens e IDs retornados para as variáveis no início do arquivo. A coleção segue o fluxo completo de cliente, administrador, corretor, imóveis e seleções.
 
 ## Documentação
 

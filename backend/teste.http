@@ -1,0 +1,213 @@
+@URL = http://localhost:3000
+@TOKEN_CLIENTE = COLE_O_TOKEN_DO_CLIENTE
+@TOKEN_ADMIN = COLE_O_TOKEN_DO_ADMIN
+@TOKEN_CORRETOR = COLE_O_TOKEN_DO_CORRETOR
+@USUARIO_CORRETOR_ID = 1
+@CATEGORIA_ID = 1
+@CORRETOR_ID = 1
+@IMOVEL_ID = 1
+@SELECAO_ID = 1
+@SELECAO_CODIGO = ABC123
+
+### Testes funcionais do backend
+### Execute na ordem e atualize os tokens e IDs acima com os valores retornados.
+### O administrador deve existir previamente no banco com tipo ADMIN.
+
+### 1. Verificar servidor
+GET {{URL}}/
+
+### 2. Cadastrar cliente
+POST {{URL}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Cliente Teste Manual",
+  "email": "cliente.rest.manual@email.com",
+  "senha": "Senha@123",
+  "cpf": "23456789092",
+  "telefone": "48999990000",
+  "cep": "01001000"
+}
+
+### 3. Login do cliente
+### Copie o token retornado para TOKEN_CLIENTE no início do arquivo.
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "cliente.rest.manual@email.com",
+  "senha": "Senha@123"
+}
+
+### 4. Consultar perfil do cliente
+GET {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CLIENTE}}
+
+### 5. Atualizar perfil do cliente
+PATCH {{URL}}/usuarios/perfil
+Authorization: Bearer {{TOKEN_CLIENTE}}
+Content-Type: application/json
+
+{
+  "telefone": "48999998888"
+}
+
+### 6. Cadastrar usuário que será corretor
+POST {{URL}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Corretor Teste Manual",
+  "email": "corretor.rest.manual@email.com",
+  "senha": "Senha@123",
+  "cpf": "23457580901",
+  "telefone": "48999991111",
+  "cep": "01001000"
+}
+
+### 7. Login do administrador
+### Copie o token retornado para TOKEN_ADMIN no início do arquivo.
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "corretor.teste@email.com",
+  "senha": "Senha@123"
+}
+
+### 8. Listar usuários para localizar o ID do futuro corretor
+### Copie o ID de corretor.rest.manual@email.com para USUARIO_CORRETOR_ID.
+GET {{URL}}/usuarios/admin-opcoes
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 9. Cadastrar categoria
+### Copie o ID retornado para CATEGORIA_ID.
+POST {{URL}}/categorias
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "nome": "Apartamento Teste Manual"
+}
+
+### 10. Atualizar categoria
+PATCH {{URL}}/categorias/{{CATEGORIA_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "nome": "Apartamento Residencial Teste Manual"
+}
+
+### 11. Cadastrar corretor
+### Copie o ID retornado para CORRETOR_ID.
+POST {{URL}}/corretores
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "usuario_id": {{USUARIO_CORRETOR_ID}},
+  "creci": "CRECI-TESTE-MANUAL-001",
+  "whatsapp": "5548999991111"
+}
+
+### 12. Listar corretores
+GET {{URL}}/corretores
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 13. Cadastrar imóvel
+### Copie o ID retornado para IMOVEL_ID.
+POST {{URL}}/imoveis
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "titulo": "Apartamento Central Teste Manual",
+  "descricao": "Apartamento utilizado no teste funcional.",
+  "valor": 450000,
+  "quartos": 2,
+  "banheiros": 2,
+  "area_m2": 85.5,
+  "cep": "01001000",
+  "rua": "Praça da Sé",
+  "bairro": "Sé",
+  "cidade": "São Paulo",
+  "status": "DISPONIVEL",
+  "categoria_id": {{CATEGORIA_ID}},
+  "corretor_id": {{CORRETOR_ID}},
+  "destaque": true
+}
+
+### 14. Atualizar imóvel
+PATCH {{URL}}/imoveis/{{IMOVEL_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "valor": 475000,
+  "status": "RESERVADO"
+}
+
+### 15. Listar catálogo público
+GET {{URL}}/imoveis
+
+### 16. Buscar e ordenar imóveis
+GET {{URL}}/imoveis/buscar?cidade=S%C3%A3o%20Paulo&quartos=2&ordenar=menor-preco
+
+### 17. Consultar imóvel
+GET {{URL}}/imoveis/{{IMOVEL_ID}}
+
+### 18. Consultar resumo administrativo
+GET {{URL}}/relatorios/resumo
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 19. Consultar imóveis por categoria
+GET {{URL}}/relatorios/imoveis-por-categoria
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 20. Consultar imóveis por status
+GET {{URL}}/relatorios/imoveis-por-status
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 21. Login do corretor após a promoção
+### Copie o token retornado para TOKEN_CORRETOR no início do arquivo.
+POST {{URL}}/login
+Content-Type: application/json
+
+{
+  "email": "corretor.rest.manual@email.com",
+  "senha": "Senha@123"
+}
+
+### 22. Criar seleção de imóvel
+### Copie o ID para SELECAO_ID e o código para SELECAO_CODIGO.
+POST {{URL}}/selecoes
+Authorization: Bearer {{TOKEN_CORRETOR}}
+Content-Type: application/json
+
+{
+  "imoveis": [{{IMOVEL_ID}}]
+}
+
+### 23. Listar seleções do corretor
+GET {{URL}}/selecoes/minhas
+Authorization: Bearer {{TOKEN_CORRETOR}}
+
+### 24. Consultar seleção pública
+GET {{URL}}/selecoes/{{SELECAO_CODIGO}}
+
+### 25. Excluir seleção
+DELETE {{URL}}/selecoes/{{SELECAO_ID}}
+Authorization: Bearer {{TOKEN_CORRETOR}}
+
+### 26. Excluir imóvel
+DELETE {{URL}}/imoveis/{{IMOVEL_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 27. Excluir corretor
+DELETE {{URL}}/corretores/{{CORRETOR_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 28. Excluir categoria
+DELETE {{URL}}/categorias/{{CATEGORIA_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
