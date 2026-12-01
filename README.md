@@ -1,4 +1,4 @@
-# Portal Imobiliário
+# Daniela Jacomelli Imóveis
 
 Projeto acadêmico full stack para divulgação e administração de imóveis. O sistema oferece catálogo público, filtros, favoritos e carrinho locais, contato com o corretor, seleções personalizadas por link e áreas privadas para cliente, corretor e administrador.
 
