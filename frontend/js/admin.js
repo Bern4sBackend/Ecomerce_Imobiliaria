@@ -767,12 +767,15 @@ document.getElementById('imovel-video-url').addEventListener('keydown', (event) 
 })
 
 function resetarImovel() {
-    document.getElementById('form-imovel-admin').reset()
+    const formulario = document.getElementById('form-imovel-admin')
+    formulario.reset()
+    formulario.classList.remove('modo-edicao')
     limparImagemFormulario()
     limparVideoFormulario()
     document.getElementById('imovel-admin-id').value = ''
     document.getElementById('titulo-form-imovel').textContent = 'Novo imóvel'
     document.getElementById('cancelar-imovel').hidden = true
+    formulario.querySelector('button[type="submit"]').textContent = 'Salvar imóvel'
 }
 
 function obterUrlsImovel(imovel) {
@@ -789,6 +792,7 @@ function obterUrlsImovel(imovel) {
 }
 
 function editarImovel(imovel) {
+    const formulario = document.getElementById('form-imovel-admin')
     limparImagemFormulario()
     limparVideoFormulario()
     document.getElementById('imovel-admin-id').value = imovel.id
@@ -823,7 +827,15 @@ function editarImovel(imovel) {
     document.getElementById('imovel-destaque').checked = Boolean(imovel.destaque)
     document.getElementById('titulo-form-imovel').textContent = 'Editar imóvel'
     document.getElementById('cancelar-imovel').hidden = false
-    document.getElementById('imoveis-admin').scrollIntoView({ behavior: 'smooth' })
+    formulario.classList.add('modo-edicao')
+    formulario.querySelector('button[type="submit"]').textContent = 'Atualizar imóvel'
+
+    const mensagem = document.getElementById('mensagem-imoveis-admin')
+    mensagem.textContent = `Editando: ${imovel.titulo}`
+    mensagem.className = 'mensagem-status mensagem-sucesso'
+    mensagem.hidden = false
+
+    formulario.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function obterDadosFormularioImovel() {
@@ -864,7 +876,9 @@ function renderizarImoveisAdmin() {
 
     estadoAdmin.imoveis.forEach((imovel) => {
         const tr = document.createElement('tr')
+        tr.className = 'linha-imovel-admin'
         const statusTd = document.createElement('td')
+        statusTd.dataset.label = 'Status'
         const statusSelect = document.createElement('select')
         statusSelect.className = 'select-tabela'
         ;['DISPONIVEL', 'RESERVADO', 'VENDIDO'].forEach((status) => {
@@ -879,21 +893,26 @@ function renderizarImoveisAdmin() {
 
         const acoes = document.createElement('td')
         acoes.className = 'acoes-tabela'
+        acoes.dataset.label = 'Ações'
         acoes.append(
             criarBotaoTabela('Editar', 'editar', () => editarImovel(imovel)),
             criarBotaoTabela(imovel.destaque ? 'Remover destaque' : 'Destacar', 'destaque', () => atualizarImovelParcial(imovel.id, { destaque: !imovel.destaque })),
             criarBotaoTabela('Excluir', 'excluir', () => excluirImovel(imovel.id))
         )
 
-        tr.append(
-            celula(imovel.id),
-            celula(imovel.titulo),
-            celula(imovel.categoriaImovel ? imovel.categoriaImovel.nome : imovel.categoria_id),
-            celula(formatarValor(imovel.valor)),
-            statusTd,
-            celula(imovel.destaque ? 'Sim' : 'Não'),
-            acoes
-        )
+        const idTd = celula(imovel.id)
+        const tituloTd = celula(imovel.titulo)
+        const categoriaTd = celula(imovel.categoriaImovel ? imovel.categoriaImovel.nome : imovel.categoria_id)
+        const valorTd = celula(formatarValor(imovel.valor))
+        const destaqueTd = celula(imovel.destaque ? 'Sim' : 'Não')
+
+        idTd.dataset.label = 'ID'
+        tituloTd.dataset.label = 'Imóvel'
+        categoriaTd.dataset.label = 'Categoria'
+        valorTd.dataset.label = 'Valor'
+        destaqueTd.dataset.label = 'Destaque'
+
+        tr.append(idTd, tituloTd, categoriaTd, valorTd, statusTd, destaqueTd, acoes)
         tbody.appendChild(tr)
     })
 }
@@ -969,7 +988,9 @@ document.getElementById('form-imovel-admin').addEventListener('submit', async (e
         mostrarMensagem(mensagem, err.message, 'erro')
     } finally {
         botaoSalvar.disabled = false
-        botaoSalvar.textContent = 'Salvar imóvel'
+        botaoSalvar.textContent = document.getElementById('imovel-admin-id').value
+            ? 'Atualizar imóvel'
+            : 'Salvar imóvel'
     }
 })
 

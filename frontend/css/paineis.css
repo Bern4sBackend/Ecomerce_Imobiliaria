@@ -193,6 +193,13 @@
 
 .formulario-imovel-admin {
   margin-bottom: 32px;
+  scroll-margin-top: 76px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.formulario-imovel-admin.modo-edicao {
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 3px rgba(197, 161, 90, 0.14), 0 8px 25px rgba(6, 21, 35, 0.08);
 }
 
 .ajuda-formulario {
@@ -531,7 +538,9 @@
 
   .atalhos-admin .container {
     justify-content: center;
+    flex-wrap: wrap;
     gap: 12px;
+    padding-block: 10px;
   }
 
   .atalhos-admin a {
@@ -549,5 +558,106 @@
   .galeria-imagens-admin,
   .campo-url-imagem {
     grid-template-columns: 1fr;
+  }
+
+  .formulario-imovel-admin {
+    padding-bottom: 12px;
+  }
+
+  .formulario-imovel-admin .formulario-acoes {
+    position: sticky;
+    bottom: 8px;
+    z-index: 6;
+    margin: 18px -8px 0;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #dce4ea;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(6, 21, 35, 0.18);
+  }
+
+  .tabela-imoveis-admin {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .tabela-imoveis-admin .tabela-admin,
+  .tabela-imoveis-admin tbody {
+    min-width: 0;
+    display: block;
+  }
+
+  .tabela-imoveis-admin thead {
+    display: none;
+  }
+
+  .tabela-imoveis-admin .linha-imovel-admin {
+    display: block;
+    overflow: hidden;
+    background: var(--branco);
+    border: 1px solid #dce4ea;
+    border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(6, 21, 35, 0.07);
+  }
+
+  .tabela-imoveis-admin .linha-imovel-admin + .linha-imovel-admin {
+    margin-top: 14px;
+  }
+
+  .tabela-imoveis-admin .linha-imovel-admin td {
+    min-width: 0;
+    padding: 11px 14px;
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tabela-imoveis-admin .linha-imovel-admin td::before {
+    content: attr(data-label);
+    color: var(--cinza-500);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tabela-imoveis-admin .linha-imovel-admin td[data-label="Imóvel"] {
+    color: var(--azul-900);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .tabela-imoveis-admin .select-tabela {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .tabela-imoveis-admin .acoes-tabela {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tabela-imoveis-admin .acoes-tabela::before {
+    flex: 0 0 100%;
+  }
+
+  .tabela-imoveis-admin .acoes-tabela .botao-tabela {
+    min-height: 44px;
+    flex: 1 1 105px;
+    margin: 0;
+    padding: 9px 10px;
+  }
+
+  .tabela-imoveis-admin .tabela-vazia {
+    width: 100%;
+    display: block;
+  }
+
+  .tabela-imoveis-admin .tabela-vazia::before {
+    content: none;
   }
 }
