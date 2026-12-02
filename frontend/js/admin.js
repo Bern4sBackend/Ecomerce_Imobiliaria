@@ -11,9 +11,11 @@ let graficoCategorias
 let graficoStatus
 let imagensFormulario = []
 let proximoIdImagem = 1
+let videoFormulario = null
 
 const TAMANHO_MAXIMO_IMAGEM = 12 * 1024 * 1024
 const MAXIMO_IMAGENS_IMOVEL = 12
+const TAMANHO_MAXIMO_VIDEO = 50 * 1024 * 1024
 
 configurarLogout()
 
@@ -559,6 +561,119 @@ async function apagarImagemEnviada(chave) {
     }
 }
 
+function liberarPreviewVideo() {
+    if (videoFormulario && videoFormulario.previewUrl) {
+        URL.revokeObjectURL(videoFormulario.previewUrl)
+    }
+}
+
+function renderizarVideoFormulario() {
+    const bloco = document.getElementById('video-admin-preview')
+    const player = document.getElementById('video-admin-player')
+    const remover = document.getElementById('remover-video')
+    const nome = document.getElementById('video-admin-nome')
+
+    player.pause()
+    player.removeAttribute('src')
+
+    if (!videoFormulario) {
+        player.load()
+        bloco.hidden = true
+        remover.hidden = true
+        nome.textContent = ''
+        return
+    }
+
+    player.src = videoFormulario.previewUrl || videoFormulario.url
+    player.load()
+    nome.textContent = videoFormulario.nome || 'Vídeo do imóvel'
+    bloco.hidden = false
+    remover.hidden = false
+}
+
+function limparVideoFormulario() {
+    liberarPreviewVideo()
+    videoFormulario = null
+    document.getElementById('imovel-video-arquivo').value = ''
+    document.getElementById('imovel-video-url').value = ''
+    renderizarVideoFormulario()
+}
+
+function selecionarArquivoVideo(arquivo) {
+    if (!arquivo) return
+
+    const extensaoConhecida = /\.(mp4|webm|mov|m4v)$/i.test(arquivo.name || '')
+    const mensagem = document.getElementById('mensagem-imoveis-admin')
+
+    if (!String(arquivo.type || '').startsWith('video/') && !extensaoConhecida) {
+        mostrarMensagem(mensagem, 'Selecione um vídeo MP4, WebM ou MOV válido.', 'erro')
+        return
+    }
+
+    if (arquivo.size > TAMANHO_MAXIMO_VIDEO) {
+        mostrarMensagem(mensagem, 'O vídeo deve possuir no máximo 50 MB.', 'erro')
+        return
+    }
+
+    liberarPreviewVideo()
+    videoFormulario = {
+        tipo: 'arquivo',
+        arquivo,
+        previewUrl: URL.createObjectURL(arquivo),
+        nome: `${arquivo.name || 'Vídeo selecionado'} — ${(arquivo.size / 1024 / 1024).toFixed(2)} MB`
+    }
+    document.getElementById('imovel-video-arquivo').value = ''
+    document.getElementById('imovel-video-url').value = ''
+    renderizarVideoFormulario()
+}
+
+function adicionarUrlVideo() {
+    const campo = document.getElementById('imovel-video-url')
+    const urlInformada = campo.value.trim()
+    if (!urlInformada) return
+
+    try {
+        const url = new URL(urlInformada)
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error()
+    } catch (err) {
+        mostrarMensagem(document.getElementById('mensagem-imoveis-admin'), 'Informe uma URL de vídeo HTTP ou HTTPS válida.', 'erro')
+        return
+    }
+
+    liberarPreviewVideo()
+    videoFormulario = {
+        tipo: 'url',
+        url: urlInformada,
+        nome: 'Vídeo por URL'
+    }
+    campo.value = ''
+    renderizarVideoFormulario()
+}
+
+async function enviarArquivoVideo(arquivo) {
+    const formulario = new FormData()
+    formulario.append('video', arquivo)
+
+    const resposta = await fetchAutenticado(`${API_URL}/videos`, {
+        method: 'POST',
+        body: formulario
+    })
+
+    return lerResposta(resposta, 'Não foi possível enviar o vídeo.')
+}
+
+async function apagarVideoEnviado(chave) {
+    if (!chave) return
+
+    try {
+        await fetchAutenticado(`${API_URL}/videos/${encodeURIComponent(chave)}`, {
+            method: 'DELETE'
+        })
+    } catch (err) {
+        console.error('Não foi possível limpar o vídeo enviado após a falha:', err)
+    }
+}
+
 const areaUploadImagem = document.getElementById('area-upload-imagem')
 const campoArquivoImagem = document.getElementById('imovel-arquivo')
 
@@ -614,9 +729,47 @@ document.getElementById('imovel-imagem').addEventListener('keydown', (event) => 
     }
 })
 
+const areaUploadVideo = document.getElementById('area-upload-video')
+const campoArquivoVideo = document.getElementById('imovel-video-arquivo')
+
+areaUploadVideo.addEventListener('click', () => campoArquivoVideo.click())
+areaUploadVideo.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        campoArquivoVideo.click()
+    }
+})
+
+;['dragenter', 'dragover'].forEach((evento) => {
+    areaUploadVideo.addEventListener(evento, (event) => {
+        event.preventDefault()
+        areaUploadVideo.classList.add('arrastando')
+    })
+})
+
+;['dragleave', 'drop'].forEach((evento) => {
+    areaUploadVideo.addEventListener(evento, (event) => {
+        event.preventDefault()
+        areaUploadVideo.classList.remove('arrastando')
+    })
+})
+
+areaUploadVideo.addEventListener('drop', (event) => selecionarArquivoVideo(event.dataTransfer.files[0]))
+campoArquivoVideo.addEventListener('change', () => selecionarArquivoVideo(campoArquivoVideo.files[0]))
+document.getElementById('selecionar-video').addEventListener('click', () => campoArquivoVideo.click())
+document.getElementById('remover-video').addEventListener('click', limparVideoFormulario)
+document.getElementById('adicionar-url-video').addEventListener('click', adicionarUrlVideo)
+document.getElementById('imovel-video-url').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        event.preventDefault()
+        adicionarUrlVideo()
+    }
+})
+
 function resetarImovel() {
     document.getElementById('form-imovel-admin').reset()
     limparImagemFormulario()
+    limparVideoFormulario()
     document.getElementById('imovel-admin-id').value = ''
     document.getElementById('titulo-form-imovel').textContent = 'Novo imóvel'
     document.getElementById('cancelar-imovel').hidden = true
@@ -637,6 +790,7 @@ function obterUrlsImovel(imovel) {
 
 function editarImovel(imovel) {
     limparImagemFormulario()
+    limparVideoFormulario()
     document.getElementById('imovel-admin-id').value = imovel.id
     document.getElementById('imovel-titulo').value = imovel.titulo
     document.getElementById('imovel-descricao').value = imovel.descricao
@@ -658,6 +812,14 @@ function editarImovel(imovel) {
         nome: 'Imagem já salva'
     }))
     renderizarGaleriaFormulario()
+    if (imovel.video && imovel.video.url) {
+        videoFormulario = {
+            tipo: 'url',
+            url: imovel.video.url,
+            nome: 'Vídeo já salvo'
+        }
+        renderizarVideoFormulario()
+    }
     document.getElementById('imovel-destaque').checked = Boolean(imovel.destaque)
     document.getElementById('titulo-form-imovel').textContent = 'Editar imóvel'
     document.getElementById('cancelar-imovel').hidden = false
@@ -685,6 +847,9 @@ function obterDadosFormularioImovel() {
         imagens: imagensFormulario
             .filter((imagem) => imagem.tipo === 'url')
             .map((imagem) => imagem.url),
+        video_url: videoFormulario && videoFormulario.tipo === 'url'
+            ? videoFormulario.url
+            : null,
         destaque: document.getElementById('imovel-destaque').checked
     }
 }
@@ -747,9 +912,13 @@ document.getElementById('form-imovel-admin').addEventListener('submit', async (e
     let imagensEnviadas = []
     const imagensAoSalvar = imagensFormulario.slice()
     const arquivosPendentes = imagensAoSalvar.filter((imagem) => imagem.tipo === 'arquivo')
+    const videoAoSalvar = videoFormulario
+    let videoEnviado = null
 
     botaoSalvar.disabled = true
-    botaoSalvar.textContent = arquivosPendentes.length > 0 ? 'Enviando imagens...' : 'Salvando...'
+    botaoSalvar.textContent = arquivosPendentes.length > 0 || (videoAoSalvar && videoAoSalvar.tipo === 'arquivo')
+        ? 'Enviando mídias...'
+        : 'Salvando...'
 
     try {
         const dadosFormulario = obterDadosFormularioImovel()
@@ -771,6 +940,15 @@ document.getElementById('form-imovel-admin').addEventListener('submit', async (e
 
         dadosFormulario.imagens = urlsGaleria
         dadosFormulario.imagem_url = urlsGaleria[0] || null
+
+        if (videoAoSalvar && videoAoSalvar.tipo === 'arquivo') {
+            botaoSalvar.textContent = 'Enviando vídeo...'
+            videoEnviado = await enviarArquivoVideo(videoAoSalvar.arquivo)
+            dadosFormulario.video_url = videoEnviado.video_url
+        } else {
+            dadosFormulario.video_url = videoAoSalvar ? videoAoSalvar.url : null
+        }
+
         botaoSalvar.textContent = 'Salvando imóvel...'
 
         const resposta = await fetchAutenticado(
@@ -779,12 +957,14 @@ document.getElementById('form-imovel-admin').addEventListener('submit', async (e
         )
         const dados = await lerResposta(resposta, 'Não foi possível salvar o imóvel.')
         imagensEnviadas = []
+        videoEnviado = null
         mostrarMensagem(mensagem, dados.message)
         resetarImovel()
         await carregarImoveisAdmin()
         await carregarDashboard()
     } catch (err) {
         await Promise.all(imagensEnviadas.map((imagem) => apagarImagemEnviada(imagem.chave)))
+        if (videoEnviado && videoEnviado.chave) await apagarVideoEnviado(videoEnviado.chave)
 
         mostrarMensagem(mensagem, err.message, 'erro')
     } finally {

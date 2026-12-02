@@ -3,7 +3,8 @@ const assert = require('node:assert/strict')
 
 const {
     MAXIMO_IMAGENS_IMOVEL,
-    normalizarGaleriaImovel
+    normalizarGaleriaImovel,
+    normalizarVideoImovel
 } = require('../utils/galeria-imovel')
 
 test('normaliza a galeria, remove duplicatas e preserva a ordem da capa', () => {
@@ -37,4 +38,11 @@ test('rejeita galerias invalidas ou acima do limite', () => {
             return `https://example.com/${indice}.jpg`
         })
     }).erro)
+})
+
+test('normaliza, remove e valida o video do imovel', () => {
+    assert.deepEqual(normalizarVideoImovel({}), { informado: false, url: null, erro: null })
+    assert.deepEqual(normalizarVideoImovel({ video_url: null }), { informado: true, url: null, erro: null })
+    assert.equal(normalizarVideoImovel({ video_url: ' https://example.com/tour.mp4 ' }).url, 'https://example.com/tour.mp4')
+    assert.ok(normalizarVideoImovel({ video_url: 'javascript:alert(1)' }).erro)
 })

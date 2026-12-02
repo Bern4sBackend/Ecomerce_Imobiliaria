@@ -5,6 +5,7 @@ const {
     removerImagem,
     validarChave
 } = require('../services/imagem.service')
+const obterOrigemPublica = require('../utils/origem-publica')
 
 const receberArquivo = multer({
     storage: multer.memoryStorage(),
@@ -34,31 +35,6 @@ function processarUpload(req, res, next) {
 
         return res.status(400).json({ message: erro.message || 'Nao foi possivel receber a imagem.' })
     })
-}
-
-function obterOrigemPublica(req) {
-    const candidatos = [
-        process.env.PUBLIC_API_URL,
-        process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : null,
-        `${req.protocol}://${req.get('host')}`
-    ]
-
-    for (const candidato of candidatos) {
-        if (!candidato) continue
-
-        try {
-            const valor = /^https?:\/\//i.test(candidato) ? candidato : `https://${candidato}`
-            const url = new URL(valor)
-
-            if (['http:', 'https:'].includes(url.protocol)) {
-                return url.origin
-            }
-        } catch (err) {
-            // Tenta a proxima origem disponivel.
-        }
-    }
-
-    throw new Error('Nao foi possivel determinar a URL publica da API.')
 }
 
 const enviar = async (req, res) => {

@@ -3,6 +3,7 @@ const Corretor = require('./Corretor')
 const Categoria = require('./Categoria')
 const Imovel = require('./Imovel')
 const ImovelImagem = require('./ImovelImagem')
+const ImovelVideo = require('./ImovelVideo')
 const Selecao = require('./Selecao')
 const SelecaoImovel = require('./SelecaoImovel')
 
@@ -53,6 +54,18 @@ ImovelImagem.belongsTo(Imovel, {
     onDelete: 'CASCADE'
 })
 
+Imovel.hasOne(ImovelVideo, {
+    foreignKey: 'imovel_id',
+    as: 'video',
+    onDelete: 'CASCADE'
+})
+
+ImovelVideo.belongsTo(Imovel, {
+    foreignKey: 'imovel_id',
+    as: 'imovel',
+    onDelete: 'CASCADE'
+})
+
 Corretor.hasMany(Selecao, {
     foreignKey: 'corretor_id',
     as: 'selecoesCorretor',
@@ -85,6 +98,7 @@ module.exports = {
     Categoria,
     Imovel,
     ImovelImagem,
+    ImovelVideo,
     Selecao,
     SelecaoImovel
 }

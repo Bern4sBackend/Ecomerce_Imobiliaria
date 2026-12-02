@@ -363,6 +363,66 @@
   min-height: 46px;
 }
 
+.campo-upload-video {
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 22px;
+  border-top: 1px solid #dce4ea;
+}
+
+.upload-video {
+  min-height: 125px;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  color: var(--azul-800);
+  background: #f7f9fb;
+  border: 2px dashed #aebdca;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.upload-video:hover,
+.upload-video:focus-visible,
+.upload-video.arrastando {
+  background: #eef5f8;
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 4px rgba(197, 161, 90, 0.16);
+  outline: none;
+}
+
+.upload-video span {
+  color: var(--cinza-500);
+}
+
+.video-admin-preview {
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  background: #f7f9fb;
+  border: 1px solid #dce4ea;
+  border-radius: 10px;
+}
+
+.video-admin-preview video {
+  width: 100%;
+  max-height: 340px;
+  background: #061523;
+  border-radius: 8px;
+}
+
+.video-admin-preview strong {
+  overflow: hidden;
+  color: var(--azul-900);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tabela-responsiva {
   overflow-x: auto;
   background: var(--branco);

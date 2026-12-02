@@ -327,6 +327,13 @@ function criarCardImovel(imovel, opcoes = {}) {
 
     imagemArea.append(imagem, status)
 
+    if (imovel.video && imovel.video.url) {
+        const seloVideo = document.createElement('span')
+        seloVideo.className = 'selo-video-card'
+        seloVideo.textContent = 'Com vídeo'
+        imagemArea.appendChild(seloVideo)
+    }
+
     if (imagens.length > 1) {
         const anterior = document.createElement('button')
         anterior.type = 'button'

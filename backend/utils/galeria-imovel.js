@@ -47,7 +47,29 @@ function normalizarGaleriaImovel(valores = {}) {
     return { informada: true, urls, erro: null }
 }
 
+function normalizarVideoImovel(valores = {}) {
+    if (!Object.prototype.hasOwnProperty.call(valores, 'video_url')) {
+        return { informado: false, url: null, erro: null }
+    }
+
+    if (valores.video_url === null || valores.video_url === '') {
+        return { informado: true, url: null, erro: null }
+    }
+
+    if (typeof valores.video_url !== 'string') {
+        return { informado: true, url: null, erro: 'O vídeo deve possuir uma URL válida.' }
+    }
+
+    const url = valores.video_url.trim()
+    if (!validarUrlHttp(url, 500)) {
+        return { informado: true, url: null, erro: 'O vídeo deve possuir uma URL HTTP ou HTTPS válida.' }
+    }
+
+    return { informado: true, url, erro: null }
+}
+
 module.exports = {
     MAXIMO_IMAGENS_IMOVEL,
-    normalizarGaleriaImovel
+    normalizarGaleriaImovel,
+    normalizarVideoImovel
 }

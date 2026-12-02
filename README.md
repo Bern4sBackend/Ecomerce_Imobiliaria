@@ -30,6 +30,7 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Limitação de requisições, cabeçalhos de segurança e validação de URLs externas
 - Galeria com até 12 imagens por imóvel, capa configurável e carrosséis no catálogo e nos detalhes
 - Upload por seleção múltipla, arrastar e soltar ou colar da área de transferência
+- Vídeo opcional por imóvel, enviado do dispositivo ou informado por URL direta
 
 ## Estrutura
 
@@ -157,11 +158,13 @@ Os favoritos armazenam apenas IDs de imóveis no `localStorage`; por isso perman
 
 O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir `frontend/html/carrinho.html`, os dados atuais são consultados na API. A finalização gera uma conversa com o atendimento principal, incluindo títulos, valores e links dos imóveis selecionados.
 
-## Imagens dos imóveis
+## Imagens e vídeos dos imóveis
 
 O painel administrativo aceita até 12 imagens por imóvel, arrastadas, selecionadas de uma vez na galeria/computador ou coladas da área de transferência. A primeira foto é a capa exibida no catálogo, e o administrador pode definir qualquer outra foto como capa. O catálogo possui controles para navegar pelas fotos e a página de detalhes mostra foto principal, contador e miniaturas.
 
 O backend valida cada arquivo, corrige a orientação, limita a imagem a 2000 × 2000 pixels, remove metadados e converte para WebP. Cada arquivo pode possuir até 12 MB. A tabela `imoveis_imagens` guarda a ordem da galeria e é criada automaticamente pelo `sequelize.sync()` no deploy.
+
+Cada imóvel também pode possuir um vídeo MP4, WebM ou MOV de até 50 MB, enviado da galeria/computador ou informado por URL direta. O catálogo mostra apenas o selo `Com vídeo`, evitando downloads pesados, e o player aparece junto às fotos no carrossel dos detalhes. A referência fica na tabela `imoveis_videos`.
 
 Os arquivos são armazenados em um Storage Bucket privado do Railway. O banco guarda URLs estáveis da API, que redirecionam para endereços temporários assinados do bucket. Quando imagens internas são removidas, substituídas ou o imóvel é excluído, os respectivos arquivos também são apagados. URLs externas continuam sendo aceitas como alternativa.
 
@@ -195,6 +198,9 @@ A API utiliza Helmet, limites de payload e limitação de requisições gerais e
 - `POST /imagens`: recebe uma imagem de `ADMIN`, converte e armazena no bucket.
 - `GET /imagens/:chave`: redireciona para a imagem temporária assinada.
 - `DELETE /imagens/:chave`: remove um upload não utilizado.
+- `POST /videos`: recebe e armazena o vídeo de um imóvel para `ADMIN`.
+- `GET /videos/:chave`: redireciona para o vídeo temporário assinado.
+- `DELETE /videos/:chave`: remove um vídeo não utilizado.
 
 ## Testes
 

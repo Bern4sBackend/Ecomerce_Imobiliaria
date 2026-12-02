@@ -10,6 +10,7 @@ const {
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 
 const CHAVE_IMAGEM = /^imovel-[a-f0-9-]{36}\.webp$/
+const CHAVE_VIDEO = /^imovel-video-[a-f0-9-]{36}\.(mp4|webm|mov)$/
 let clienteS3 = null
 
 function configuracaoBucket() {
@@ -26,7 +27,7 @@ function configuracaoBucket() {
         configuracao.secretAccessKey && configuracao.bucket
 
     if (!completa) {
-        const erro = new Error('Armazenamento de imagens ainda nao foi configurado.')
+        const erro = new Error('Armazenamento de midias ainda nao foi configurado.')
         erro.codigo = 'BUCKET_NAO_CONFIGURADO'
         throw erro
     }
@@ -55,6 +56,11 @@ function obterClienteS3() {
 function validarChave(chaveInformada) {
     const chave = String(chaveInformada || '').trim()
     return CHAVE_IMAGEM.test(chave) ? chave : null
+}
+
+function validarChaveVideo(chaveInformada) {
+    const chave = String(chaveInformada || '').trim()
+    return CHAVE_VIDEO.test(chave) ? chave : null
 }
 
 function ehArquivoHeic(buffer, informacoes = {}) {
@@ -128,11 +134,76 @@ async function salvarImagem(buffer, informacoes = {}) {
     return chave
 }
 
+function detectarFormatoVideo(buffer, informacoes = {}) {
+    if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null
+
+    const nome = String(informacoes.nomeOriginal || '').toLowerCase()
+    const mimeType = String(informacoes.mimeType || '').toLowerCase()
+    const declaradoComoVideo = mimeType.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/.test(nome)
+    const assinaturaWebm = buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+    const assinaturaFtyp = buffer.subarray(4, 8).toString('ascii') === 'ftyp'
+    const marcaFtyp = buffer.subarray(8, 12).toString('ascii').toLowerCase()
+    const marcaDeImagem = ['avif', 'avis', 'heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1'].includes(marcaFtyp)
+
+    if (assinaturaWebm && declaradoComoVideo && (mimeType === 'video/webm' || nome.endsWith('.webm'))) {
+        return { extensao: 'webm', contentType: 'video/webm' }
+    }
+
+    if (assinaturaFtyp && declaradoComoVideo && !marcaDeImagem) {
+        const quickTime = mimeType === 'video/quicktime' || nome.endsWith('.mov')
+        return quickTime
+            ? { extensao: 'mov', contentType: 'video/quicktime' }
+            : { extensao: 'mp4', contentType: 'video/mp4' }
+    }
+
+    return null
+}
+
+async function salvarVideo(buffer, informacoes = {}) {
+    const formato = detectarFormatoVideo(buffer, informacoes)
+
+    if (!formato) {
+        const erro = new Error('O arquivo enviado nao possui um video valido.')
+        erro.codigo = 'VIDEO_INVALIDO'
+        throw erro
+    }
+
+    const { cliente, configuracao } = obterClienteS3()
+    const chave = `imovel-video-${crypto.randomUUID()}.${formato.extensao}`
+
+    await cliente.send(new PutObjectCommand({
+        Bucket: configuracao.bucket,
+        Key: chave,
+        Body: buffer,
+        ContentType: formato.contentType,
+        ContentDisposition: 'inline',
+        CacheControl: 'public, max-age=31536000, immutable'
+    }))
+
+    return chave
+}
+
 async function gerarUrlTemporaria(chaveInformada) {
     const chave = validarChave(chaveInformada)
 
     if (!chave) {
         const erro = new Error('Imagem nao encontrada.')
+        erro.codigo = 'CHAVE_INVALIDA'
+        throw erro
+    }
+
+    const { cliente, configuracao } = obterClienteS3()
+    return getSignedUrl(cliente, new GetObjectCommand({
+        Bucket: configuracao.bucket,
+        Key: chave
+    }), { expiresIn: 60 * 60 })
+}
+
+async function gerarUrlTemporariaVideo(chaveInformada) {
+    const chave = validarChaveVideo(chaveInformada)
+
+    if (!chave) {
+        const erro = new Error('Video nao encontrado.')
         erro.codigo = 'CHAVE_INVALIDA'
         throw erro
     }
@@ -150,6 +221,18 @@ async function removerImagem(chaveInformada) {
     if (!chave) {
         return false
     }
+
+    const { cliente, configuracao } = obterClienteS3()
+    await cliente.send(new DeleteObjectCommand({
+        Bucket: configuracao.bucket,
+        Key: chave
+    }))
+    return true
+}
+
+async function removerVideo(chaveInformada) {
+    const chave = validarChaveVideo(chaveInformada)
+    if (!chave) return false
 
     const { cliente, configuracao } = obterClienteS3()
     await cliente.send(new DeleteObjectCommand({
@@ -198,6 +281,43 @@ async function removerImagemPorUrl(urlInformada) {
     return chave ? removerImagem(chave) : false
 }
 
+function extrairChaveVideoDaUrl(urlInformada) {
+    if (!urlInformada) return null
+
+    try {
+        const url = new URL(String(urlInformada))
+        const hostsPermitidos = new Set()
+
+        for (const valor of [process.env.PUBLIC_API_URL, process.env.RAILWAY_PUBLIC_DOMAIN]) {
+            if (!valor) continue
+
+            try {
+                const configurada = new URL(/^https?:\/\//i.test(valor) ? valor : `https://${valor}`)
+                hostsPermitidos.add(configurada.host.toLowerCase())
+            } catch (err) {
+                // Nao remove arquivos quando a origem opcional estiver malformada.
+            }
+        }
+
+        if (process.env.NODE_ENV !== 'production') {
+            hostsPermitidos.add('localhost:3000')
+            hostsPermitidos.add('127.0.0.1:3000')
+        }
+
+        if (!hostsPermitidos.has(url.host.toLowerCase())) return null
+
+        const correspondencia = url.pathname.match(/^\/videos\/(imovel-video-[a-f0-9-]{36}\.(?:mp4|webm|mov))$/)
+        return correspondencia ? validarChaveVideo(correspondencia[1]) : null
+    } catch (err) {
+        return null
+    }
+}
+
+async function removerVideoPorUrl(urlInformada) {
+    const chave = extrairChaveVideoDaUrl(urlInformada)
+    return chave ? removerVideo(chave) : false
+}
+
 module.exports = {
     converterImagem,
     salvarImagem,
@@ -206,5 +326,12 @@ module.exports = {
     removerImagemPorUrl,
     validarChave,
     extrairChaveDaUrl,
-    ehArquivoHeic
+    ehArquivoHeic,
+    detectarFormatoVideo,
+    salvarVideo,
+    gerarUrlTemporariaVideo,
+    removerVideo,
+    removerVideoPorUrl,
+    validarChaveVideo,
+    extrairChaveVideoDaUrl
 }

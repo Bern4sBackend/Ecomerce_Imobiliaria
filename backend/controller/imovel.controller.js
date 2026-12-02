@@ -5,10 +5,11 @@ const Categoria = require('../models/Categoria')
 const Corretor = require('../models/Corretor')
 const Imovel = require('../models/Imovel')
 const ImovelImagem = require('../models/ImovelImagem')
+const ImovelVideo = require('../models/ImovelVideo')
 const SelecaoImovel = require('../models/SelecaoImovel')
 const { validarUrlHttp } = require('../utils/validacoes')
-const { removerImagemPorUrl } = require('../services/imagem.service')
-const { normalizarGaleriaImovel } = require('../utils/galeria-imovel')
+const { removerImagemPorUrl, removerVideoPorUrl } = require('../services/imagem.service')
+const { normalizarGaleriaImovel, normalizarVideoImovel } = require('../utils/galeria-imovel')
 
 const relacionamentosImovel = [
     {
@@ -34,6 +35,11 @@ const relacionamentosImovel = [
         attributes: ['id', 'url', 'ordem'],
         separate: true,
         order: [['ordem', 'ASC']]
+    },
+    {
+        model: ImovelVideo,
+        as: 'video',
+        attributes: ['id', 'url']
     }
 ]
 
@@ -53,6 +59,7 @@ const camposPermitidos = [
     'corretor_id',
     'imagem_url',
     'imagens',
+    'video_url',
     'destaque'
 ]
 
@@ -228,6 +235,14 @@ async function removerImagensInternasSemInterromper(urls) {
     await Promise.all(urlsUnicas.map((url) => removerImagemInternaSemInterromper(url)))
 }
 
+async function removerVideoInternoSemInterromper(urlVideo) {
+    try {
+        await removerVideoPorUrl(urlVideo)
+    } catch (erro) {
+        console.error('Nao foi possivel remover o video antigo do bucket.', erro)
+    }
+}
+
 function urlsAtuaisDoImovel(imovel) {
     const urls = Array.isArray(imovel.imagens)
         ? imovel.imagens
@@ -256,6 +271,20 @@ async function substituirGaleria(imovelId, urls, transaction) {
             url,
             ordem
         })), { transaction })
+    }
+}
+
+async function substituirVideo(imovelId, url, transaction) {
+    await ImovelVideo.destroy({
+        where: { imovel_id: imovelId },
+        transaction
+    })
+
+    if (url) {
+        await ImovelVideo.create({
+            imovel_id: imovelId,
+            url
+        }, { transaction })
     }
 }
 
@@ -396,9 +425,14 @@ const cadastrar = async (req, res) => {
 
     const dadosImovel = montarDados(valores)
     const galeria = normalizarGaleriaImovel(valores)
+    const video = normalizarVideoImovel(valores)
 
     if (galeria.erro) {
         return res.status(400).json({ message: galeria.erro })
+    }
+
+    if (video.erro) {
+        return res.status(400).json({ message: video.erro })
     }
 
     if (galeria.informada) {
@@ -431,6 +465,10 @@ const cadastrar = async (req, res) => {
 
             if (galeria.informada) {
                 await substituirGaleria(imovelId, galeria.urls, transaction)
+            }
+
+            if (video.informado) {
+                await substituirVideo(imovelId, video.url, transaction)
             }
         })
 
@@ -479,9 +517,14 @@ const atualizar = async (req, res) => {
 
     const dadosImovel = montarDados(valores)
     const galeria = normalizarGaleriaImovel(valores)
+    const video = normalizarVideoImovel(valores)
 
     if (galeria.erro) {
         return res.status(400).json({ message: galeria.erro })
+    }
+
+    if (video.erro) {
+        return res.status(400).json({ message: video.erro })
     }
 
     if (galeria.informada) {
@@ -513,6 +556,7 @@ const atualizar = async (req, res) => {
         }
 
         const imagensAnteriores = urlsAtuaisDoImovel(dados)
+        const videoAnterior = dados.video && dados.video.url
 
         await conn.transaction(async (transaction) => {
             await dados.update(dadosImovel, { transaction })
@@ -520,11 +564,19 @@ const atualizar = async (req, res) => {
             if (galeria.informada) {
                 await substituirGaleria(dados.id, galeria.urls, transaction)
             }
+
+            if (video.informado) {
+                await substituirVideo(dados.id, video.url, transaction)
+            }
         })
 
         if (galeria.informada) {
             const imagensRemovidas = imagensAnteriores.filter((url) => !galeria.urls.includes(url))
             await removerImagensInternasSemInterromper(imagensRemovidas)
+        }
+
+        if (video.informado && videoAnterior && videoAnterior !== video.url) {
+            await removerVideoInternoSemInterromper(videoAnterior)
         }
 
         dados = await consultarImovelCompleto(id)
@@ -557,9 +609,14 @@ const atualizarParcial = async (req, res) => {
 
     const dadosImovel = montarDados(valores)
     const galeria = normalizarGaleriaImovel(valores)
+    const video = normalizarVideoImovel(valores)
 
     if (galeria.erro) {
         return res.status(400).json({ message: galeria.erro })
+    }
+
+    if (video.erro) {
+        return res.status(400).json({ message: video.erro })
     }
 
     if (galeria.informada) {
@@ -595,6 +652,7 @@ const atualizarParcial = async (req, res) => {
         }
 
         const imagensAnteriores = urlsAtuaisDoImovel(dados)
+        const videoAnterior = dados.video && dados.video.url
 
         await conn.transaction(async (transaction) => {
             await dados.update(dadosImovel, { transaction })
@@ -602,11 +660,19 @@ const atualizarParcial = async (req, res) => {
             if (galeria.informada) {
                 await substituirGaleria(dados.id, galeria.urls, transaction)
             }
+
+            if (video.informado) {
+                await substituirVideo(dados.id, video.url, transaction)
+            }
         })
 
         if (galeria.informada) {
             const imagensRemovidas = imagensAnteriores.filter((url) => !galeria.urls.includes(url))
             await removerImagensInternasSemInterromper(imagensRemovidas)
+        }
+
+        if (video.informado && videoAnterior && videoAnterior !== video.url) {
+            await removerVideoInternoSemInterromper(videoAnterior)
         }
 
         dados = await consultarImovelCompleto(id)
@@ -640,8 +706,10 @@ const apagar = async (req, res) => {
         }
 
         const imagensAnteriores = urlsAtuaisDoImovel(dados)
+        const videoAnterior = dados.video && dados.video.url
         await dados.destroy()
         await removerImagensInternasSemInterromper(imagensAnteriores)
+        await removerVideoInternoSemInterromper(videoAnterior)
         res.status(200).json({ message: 'Imóvel excluído com sucesso!' })
     } catch (err) {
         console.error('Erro ao excluir imóvel!', err)

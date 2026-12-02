@@ -23,15 +23,22 @@ function configurarWhatsApp(imovel) {
 
 function configurarGaleria(imovel) {
     const imagens = obterImagensImovel(imovel)
+    const midias = imagens.map((url) => ({ tipo: 'imagem', url }))
+    if (imovel.video && imovel.video.url) {
+        midias.push({ tipo: 'video', url: imovel.video.url })
+    }
     const imagemPrincipal = document.getElementById('detalhes-imagem')
+    const videoPrincipal = document.getElementById('detalhes-video')
     const anterior = document.getElementById('foto-anterior')
     const proxima = document.getElementById('foto-proxima')
     const contador = document.getElementById('contador-fotos')
     const miniaturas = document.getElementById('miniaturas-detalhes')
     let indiceAtual = 0
 
-    if (imagens.length === 0) {
+    if (midias.length === 0) {
         configurarImagem(imagemPrincipal, null, imovel.titulo)
+        imagemPrincipal.hidden = false
+        videoPrincipal.hidden = true
         anterior.hidden = true
         proxima.hidden = true
         contador.hidden = true
@@ -40,14 +47,29 @@ function configurarGaleria(imovel) {
     }
 
     const botoesMiniatura = []
-    const exibirImagem = (indice) => {
-        indiceAtual = (indice + imagens.length) % imagens.length
-        configurarImagem(
-            imagemPrincipal,
-            imagens[indiceAtual],
-            `${imovel.titulo || 'Imóvel'} — foto ${indiceAtual + 1}`
-        )
-        contador.textContent = `${indiceAtual + 1} de ${imagens.length}`
+    const exibirMidia = (indice) => {
+        indiceAtual = (indice + midias.length) % midias.length
+        const midia = midias[indiceAtual]
+
+        if (midia.tipo === 'video') {
+            imagemPrincipal.hidden = true
+            videoPrincipal.hidden = false
+            if (videoPrincipal.src !== midia.url) {
+                videoPrincipal.src = midia.url
+                videoPrincipal.load()
+            }
+        } else {
+            videoPrincipal.pause()
+            videoPrincipal.hidden = true
+            imagemPrincipal.hidden = false
+            configurarImagem(
+                imagemPrincipal,
+                midia.url,
+                `${imovel.titulo || 'Imóvel'} — foto ${indiceAtual + 1}`
+            )
+        }
+
+        contador.textContent = `${indiceAtual + 1} de ${midias.length}`
         botoesMiniatura.forEach((botao, posicao) => {
             const selecionada = posicao === indiceAtual
             botao.classList.toggle('selecionada', selecionada)
@@ -56,28 +78,39 @@ function configurarGaleria(imovel) {
     }
 
     miniaturas.innerHTML = ''
-    imagens.forEach((url, indice) => {
+    midias.forEach((midia, indice) => {
         const botao = document.createElement('button')
         botao.type = 'button'
         botao.className = 'miniatura-detalhes'
-        botao.setAttribute('aria-label', `Mostrar foto ${indice + 1} de ${imovel.titulo || 'imóvel'}`)
+        botao.setAttribute(
+            'aria-label',
+            `Mostrar ${midia.tipo === 'video' ? 'vídeo' : 'foto'} ${indice + 1} de ${imovel.titulo || 'imóvel'}`
+        )
 
-        const miniatura = document.createElement('img')
-        configurarImagem(miniatura, url, `Miniatura da foto ${indice + 1}`)
-        botao.appendChild(miniatura)
-        botao.addEventListener('click', () => exibirImagem(indice))
+        if (midia.tipo === 'video') {
+            const identificacaoVideo = document.createElement('span')
+            identificacaoVideo.className = 'miniatura-video'
+            identificacaoVideo.textContent = 'Vídeo'
+            botao.appendChild(identificacaoVideo)
+        } else {
+            const miniatura = document.createElement('img')
+            configurarImagem(miniatura, midia.url, `Miniatura da foto ${indice + 1}`)
+            botao.appendChild(miniatura)
+        }
+
+        botao.addEventListener('click', () => exibirMidia(indice))
         botoesMiniatura.push(botao)
         miniaturas.appendChild(botao)
     })
 
-    const possuiVarias = imagens.length > 1
+    const possuiVarias = midias.length > 1
     anterior.hidden = !possuiVarias
     proxima.hidden = !possuiVarias
     contador.hidden = !possuiVarias
     miniaturas.hidden = !possuiVarias
-    anterior.onclick = () => exibirImagem(indiceAtual - 1)
-    proxima.onclick = () => exibirImagem(indiceAtual + 1)
-    exibirImagem(0)
+    anterior.onclick = () => exibirMidia(indiceAtual - 1)
+    proxima.onclick = () => exibirMidia(indiceAtual + 1)
+    exibirMidia(0)
 }
 
 function preencherDetalhes(imovel) {

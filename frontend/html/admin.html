@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Painel administrativo do sistema imobiliário.">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/paineis.css">
@@ -163,6 +164,27 @@
                             <div class="campo-url-imagem">
                                 <input type="url" id="imovel-imagem" placeholder="https://exemplo.com/imagem.jpg">
                                 <button class="botao botao-neutro" type="button" id="adicionar-url-imagem">Adicionar URL</button>
+                            </div>
+                        </div>
+                        <div class="campo campo-largo campo-upload-video">
+                            <label for="imovel-video-arquivo">Vídeo do imóvel (opcional)</label>
+                            <div class="upload-video" id="area-upload-video" role="button" tabindex="0" aria-describedby="ajuda-upload-video">
+                                <input type="file" id="imovel-video-arquivo" accept="video/mp4,video/webm,video/quicktime,.mov,.m4v" hidden>
+                                <strong>Arraste um vídeo para cá</strong>
+                                <span>ou clique para escolher da galeria ou do computador</span>
+                            </div>
+                            <div class="video-admin-preview" id="video-admin-preview" hidden>
+                                <video id="video-admin-player" controls preload="metadata"></video>
+                                <strong id="video-admin-nome"></strong>
+                            </div>
+                            <div class="upload-imagem-acoes">
+                                <button class="botao botao-neutro" type="button" id="selecionar-video">Escolher vídeo</button>
+                                <button class="botao botao-perigo" type="button" id="remover-video" hidden>Remover vídeo</button>
+                            </div>
+                            <small class="ajuda-upload" id="ajuda-upload-video">MP4 recomendado; WebM e MOV também são aceitos. Máximo de 50 MB.</small>
+                            <div class="campo-url-imagem">
+                                <input type="url" id="imovel-video-url" aria-label="URL do vídeo" placeholder="https://exemplo.com/tour.mp4">
+                                <button class="botao botao-neutro" type="button" id="adicionar-url-video">Usar URL do vídeo</button>
                             </div>
                         </div>
                         <label class="campo-checkbox"><input type="checkbox" id="imovel-destaque"><span>Marcar como destaque</span></label>

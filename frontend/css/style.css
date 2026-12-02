@@ -515,6 +515,19 @@ a {
   transform: translateX(-50%);
 }
 
+.selo-video-card {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 5px 8px;
+  color: var(--branco);
+  background: rgba(6, 21, 35, 0.82);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
 .selo-status {
   position: absolute;
   top: 14px;
@@ -968,12 +981,18 @@ a {
   background: var(--cinza-100);
 }
 
-.detalhes-imagem-area img {
+.detalhes-imagem-area > img,
+.detalhes-imagem-area > video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.detalhes-imagem-area > video {
+  background: #061523;
+  object-fit: contain;
 }
 
 .controle-carrossel-detalhes {
@@ -1043,6 +1062,17 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.miniatura-video {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--branco);
+  background: var(--azul-900);
+  font-size: 0.74rem;
+  font-weight: 800;
 }
 
 .detalhes-conteudo {
