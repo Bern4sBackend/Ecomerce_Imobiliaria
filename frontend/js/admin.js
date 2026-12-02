@@ -1,3 +1,5 @@
+protegerPagina(['ADMIN'])
+
 const estadoAdmin = {
     categorias: [],
     usuarios: [],

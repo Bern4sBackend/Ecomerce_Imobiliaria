@@ -22,6 +22,10 @@ const cadastrar = async (req, res) => {
     const creci = String(valores.creci).trim().toUpperCase()
     const whatsapp = normalizarTelefoneBrasil(valores.whatsapp)
 
+    if (creci.length > 30) {
+        return res.status(400).json({ message: 'CRECI deve possuir no maximo 30 caracteres!' })
+    }
+
     if (!whatsapp) {
         return res.status(400).json({ message: 'WhatsApp inválido!' })
     }
@@ -120,6 +124,10 @@ const atualizar = async (req, res) => {
     const creci = String(valores.creci).trim().toUpperCase()
     const whatsapp = normalizarTelefoneBrasil(valores.whatsapp)
 
+    if (creci.length > 30) {
+        return res.status(400).json({ message: 'CRECI deve possuir no maximo 30 caracteres!' })
+    }
+
     if (!whatsapp) {
         return res.status(400).json({ message: 'WhatsApp inválido!' })
     }
@@ -214,6 +222,10 @@ const atualizarParcial = async (req, res) => {
 
         if (!usuarioIdValido(usuarioId) || !creci || !whatsapp) {
             return res.status(400).json({ message: 'Campos informados são inválidos!' })
+        }
+
+        if (creci.length > 30) {
+            return res.status(400).json({ message: 'CRECI deve possuir no maximo 30 caracteres!' })
         }
 
         const usuario = await Usuario.findByPk(usuarioId)

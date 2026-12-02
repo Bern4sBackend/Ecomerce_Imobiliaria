@@ -2,14 +2,21 @@ require('dotenv').config({ quiet: true })
 
 const express = require('express')
 const cors = require('cors')
+const helmet = require('helmet')
+const { rateLimit } = require('express-rate-limit')
 
 const app = express()
 const PORT = Number(process.env.PORT) || 3000
 const hostname = process.env.HOST || '0.0.0.0'
+const jwtSecret = String(process.env.JWT_SECRET || '')
 const origensPermitidas = String(process.env.FRONTEND_URL || '')
     .split(',')
     .map((origem) => origem.trim().replace(/\/$/, ''))
     .filter(Boolean)
+
+if (process.env.NODE_ENV === 'production' && jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET deve possuir pelo menos 32 caracteres em producao.')
+}
 
 const conn = require('./db/conn')
 require('./models/rel')
@@ -25,6 +32,9 @@ const selecaoController = require('./controller/selecao.controller')
 const relatorioController = require('./controller/relatorio.controller')
 
 // ---------- Middlewares ----------
+app.set('trust proxy', 1)
+app.disable('x-powered-by')
+app.use(helmet({ crossOriginResourcePolicy: false }))
 app.use(cors(origensPermitidas.length > 0 ? {
     origin: (origem, callback) => {
         const origemNormalizada = String(origem || '').replace(/\/$/, '')
@@ -32,20 +42,32 @@ app.use(cors(origensPermitidas.length > 0 ? {
         callback(null, origemPermitida)
     }
 } : undefined))
-app.use(express.urlencoded({ extended: true }))
-app.use(express.json())
-app.use((err, req, res, next) => {
-    if (err instanceof SyntaxError && err.status === 400 && Object.prototype.hasOwnProperty.call(err, 'body')) {
-        return res.status(400).json({ message: 'JSON inválido!' })
-    }
 
-    next(err)
+const limitadorGeral = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Muitas requisicoes. Aguarde alguns minutos e tente novamente.' }
 })
+
+const limitadorAcesso = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: { message: 'Muitas tentativas. Aguarde 15 minutos e tente novamente.' }
+})
+
+app.use(limitadorGeral)
+app.use(express.urlencoded({ extended: true, limit: '100kb' }))
+app.use(express.json({ limit: '100kb' }))
 // ---------------------------------
 
 // ---------- Rota publica de teste ----------
-app.post('/usuarios', usuarioController.cadastrar)
-app.post('/login', authController.login)
+app.post('/usuarios', limitadorAcesso, usuarioController.cadastrar)
+app.post('/login', limitadorAcesso, authController.login)
 app.get('/categorias', categoriaController.listar)
 app.get('/categorias/:id', categoriaController.consultar)
 app.get('/imoveis', imovelController.listar)
@@ -103,6 +125,28 @@ app.put('/imoveis/:id', imovelController.atualizar)
 app.patch('/imoveis/:id', imovelController.atualizarParcial)
 app.delete('/imoveis/:id', imovelController.apagar)
 // -------------------------------------
+
+app.use((req, res) => {
+    res.status(404).json({ message: 'Rota nao encontrada.' })
+})
+
+app.use((err, req, res, next) => {
+    if (res.headersSent) {
+        return next(err)
+    }
+
+    if (err instanceof SyntaxError && err.status === 400 &&
+        Object.prototype.hasOwnProperty.call(err, 'body')) {
+        return res.status(400).json({ message: 'JSON invalido!' })
+    }
+
+    if (err && err.type === 'entity.too.large') {
+        return res.status(413).json({ message: 'Conteudo enviado excede o limite permitido.' })
+    }
+
+    console.error('Erro nao tratado na API!', err)
+    return res.status(500).json({ message: 'Erro interno do servidor.' })
+})
 
 // ---------- Servidor ----------
 conn.sync()

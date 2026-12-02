@@ -1,3 +1,5 @@
+protegerPaginaCorretor()
+
 const formFiltrosCorretor = document.getElementById('form-filtros-corretor')
 const listaImoveisCorretor = document.getElementById('lista-imoveis-corretor')
 const statusImoveisCorretor = document.getElementById('status-imoveis-corretor')

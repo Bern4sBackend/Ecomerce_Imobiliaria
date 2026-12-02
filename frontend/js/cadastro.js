@@ -44,7 +44,8 @@ formCadastro.addEventListener('submit', async (event) => {
         senha: formCadastro.senha.value,
         cpf: formCadastro.cpf.value,
         telefone: formCadastro.telefone.value.trim(),
-        cep: formCadastro.cep.value
+        cep: formCadastro.cep.value,
+        aceite_privacidade: document.getElementById('aceite-privacidade').checked
     }
 
     try {

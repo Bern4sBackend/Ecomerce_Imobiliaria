@@ -230,7 +230,10 @@ function normalizarNumeroWhatsApp(numeroInformado) {
 }
 
 function criarLinkWhatsApp(numeroInformado, mensagem) {
-    const numero = normalizarNumeroWhatsApp(numeroInformado)
+    const numeroConfigurado = typeof WHATSAPP_PRINCIPAL !== 'undefined'
+        ? WHATSAPP_PRINCIPAL
+        : numeroInformado
+    const numero = normalizarNumeroWhatsApp(numeroConfigurado)
 
     if (!numero) {
         return null
@@ -240,6 +243,24 @@ function criarLinkWhatsApp(numeroInformado, mensagem) {
 }
 
 function agruparImoveisPorCorretor(imoveis) {
+    const numeroPrincipal = normalizarNumeroWhatsApp(
+        typeof WHATSAPP_PRINCIPAL !== 'undefined' ? WHATSAPP_PRINCIPAL : ''
+    )
+
+    if (numeroPrincipal && imoveis.length > 0) {
+        return {
+            grupos: [{
+                corretor: {
+                    id: 'contato-principal',
+                    whatsapp: numeroPrincipal,
+                    usuarioCorretor: { nome: 'Daniela Jacomelli' }
+                },
+                imoveis: imoveis.filter(Boolean)
+            }],
+            semContato: []
+        }
+    }
+
     const gruposPorChave = new Map()
     const semContato = []
 
@@ -374,4 +395,35 @@ function criarCardImovel(imovel, opcoes = {}) {
 
 window.addEventListener('carrinhoAtualizado', atualizarIndicadorCarrinho)
 window.addEventListener('storage', atualizarIndicadorCarrinho)
+
+function configurarLinksRodape() {
+    const conteudoRodape = document.querySelector('.rodape-conteudo')
+
+    if (!conteudoRodape || conteudoRodape.querySelector('.rodape-links')) {
+        return
+    }
+
+    const navegacao = document.createElement('nav')
+    navegacao.className = 'rodape-links'
+    navegacao.setAttribute('aria-label', 'Informacoes legais e contato')
+
+    const privacidade = document.createElement('a')
+    privacidade.href = caminhoPagina('privacidade.html')
+    privacidade.textContent = 'Privacidade'
+
+    const termos = document.createElement('a')
+    termos.href = caminhoPagina('termos.html')
+    termos.textContent = 'Termos de uso'
+
+    const whatsapp = document.createElement('a')
+    whatsapp.href = criarLinkWhatsApp(WHATSAPP_PRINCIPAL, 'Ola! Gostaria de falar sobre os imoveis anunciados no site.')
+    whatsapp.target = '_blank'
+    whatsapp.rel = 'noopener noreferrer'
+    whatsapp.textContent = 'WhatsApp'
+
+    navegacao.append(privacidade, termos, whatsapp)
+    conteudoRodape.appendChild(navegacao)
+}
+
 atualizarIndicadorCarrinho()
+configurarLinksRodape()

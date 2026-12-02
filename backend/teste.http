@@ -2,6 +2,8 @@
 @TOKEN_CLIENTE = COLE_O_TOKEN_DO_CLIENTE
 @TOKEN_ADMIN = COLE_O_TOKEN_DO_ADMIN
 @TOKEN_CORRETOR = COLE_O_TOKEN_DO_CORRETOR
+@ADMIN_EMAIL = INFORME_O_EMAIL_DO_ADMIN
+@ADMIN_PASSWORD = INFORME_A_SENHA_DO_ADMIN
 @USUARIO_CORRETOR_ID = 1
 @CATEGORIA_ID = 1
 @CORRETOR_ID = 1
@@ -26,7 +28,8 @@ Content-Type: application/json
   "senha": "Senha@123",
   "cpf": "23456789092",
   "telefone": "48999990000",
-  "cep": "01001000"
+  "cep": "01001000",
+  "aceite_privacidade": true
 }
 
 ### 3. Login do cliente
@@ -62,7 +65,8 @@ Content-Type: application/json
   "senha": "Senha@123",
   "cpf": "23457580901",
   "telefone": "48999991111",
-  "cep": "01001000"
+  "cep": "01001000",
+  "aceite_privacidade": true
 }
 
 ### 7. Login do administrador
@@ -71,8 +75,8 @@ POST {{URL}}/login
 Content-Type: application/json
 
 {
-  "email": "corretor.teste@email.com",
-  "senha": "Senha@123"
+  "email": "{{ADMIN_EMAIL}}",
+  "senha": "{{ADMIN_PASSWORD}}"
 }
 
 ### 8. Listar usuários para localizar o ID do futuro corretor

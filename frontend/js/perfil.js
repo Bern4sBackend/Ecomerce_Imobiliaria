@@ -1,3 +1,5 @@
+protegerPagina()
+
 const statusPerfil = document.getElementById('status-perfil')
 const perfilDados = document.getElementById('perfil-dados')
 const usuarioLocal = obterUsuarioLogado()

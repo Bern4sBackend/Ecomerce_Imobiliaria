@@ -1,6 +1,6 @@
 # Daniela Jacomelli Imóveis
 
-Projeto acadêmico full stack para divulgação e administração de imóveis. O sistema oferece catálogo público, filtros, favoritos e carrinho locais, contato com o corretor, seleções personalizadas por link e áreas privadas para cliente, corretor e administrador.
+Sistema full stack para divulgação e administração de imóveis. O projeto oferece catálogo público, filtros, favoritos e carrinho locais, atendimento por WhatsApp, seleções personalizadas por link e áreas privadas para cliente, corretor e administrador.
 
 O carrinho representa uma lista de interesse: não existem pagamento, venda, reserva automática, estoque ou entrega.
 
@@ -10,7 +10,7 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Autenticação: JSON Web Token (JWT) e senhas protegidas com bcrypt
 - Frontend: HTML5, CSS3, JavaScript puro e Fetch API
 - Integrações: ViaCEP, links `wa.me` e Chart.js por CDN
-- Testes funcionais da API: REST Client em `backend/teste.http`
+- Testes automatizados: Node Test Runner, além da coleção REST Client em `backend/teste.http`
 
 ## Funcionalidades
 
@@ -18,14 +18,16 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Login persistido no `localStorage` com perfis `CLIENTE`, `CORRETOR` e `ADMIN`
 - Catálogo público, detalhes, busca, filtros e ordenação de imóveis
 - Favoritos persistidos no `localStorage` do navegador
-- Carrinho de interesse persistido no `localStorage`, com quantidade, soma dos valores e contato agrupado por corretor
-- Contato pelo WhatsApp do corretor responsável pelo imóvel
+- Carrinho de interesse persistido no `localStorage`, com quantidade, soma dos valores e contato centralizado
+- Atendimento centralizado pelo WhatsApp `(47) 99909-4047`
 - Consulta e atualização do próprio perfil, troca de senha e autoexclusão protegida
 - CRUD administrativo de categorias, corretores e imóveis
 - Seleção de usuário existente no cadastro administrativo de corretor
 - Criação e consulta de seleções personalizadas por código exclusivo
 - Painel do corretor para gerar, copiar, consultar e excluir suas seleções
 - Dashboard administrativo com resumo e dois relatórios em Chart.js
+- Aviso de Privacidade, Termos de Uso e confirmação obrigatória no cadastro
+- Limitação de requisições, cabeçalhos de segurança e validação de URLs externas
 
 ## Estrutura
 
@@ -37,6 +39,7 @@ Ecomerce/
 │   ├── middleware/       # Autenticação e autorização de ADMIN
 │   ├── models/           # Modelos e relacionamentos
 │   ├── index.js          # Rotas e inicialização da API
+│   ├── tests/            # Testes automatizados de validação
 │   ├── teste.http        # Testes funcionais executados manualmente em ordem
 │   └── sync.js           # Sincronização não destrutiva das tabelas
 ├── frontend/
@@ -110,7 +113,7 @@ Não abra as páginas apenas com duplo clique; um servidor local evita diferenç
 - `CORRETOR`: possui um registro profissional associado em `corretores` e acessa o painel de seleções.
 - `ADMIN`: usa toda a navegação comum e também acessa dashboard, relatórios e CRUDs administrativos. Quando possui um perfil de corretor associado, também acessa o painel de seleções.
 
-O primeiro administrador deve ser preparado em ambiente local: cadastre um usuário normalmente e altere seu `tipo` para `ADMIN` no MySQL Workbench. Faça um novo login depois da alteração para receber um JWT com o tipo atualizado.
+O primeiro administrador é criado de forma idempotente por `npm run seed:admin`, usando exclusivamente as variáveis `ADMIN_*` do ambiente. O único administrador existente não pode excluir a própria conta.
 
 Para criar um corretor, o administrador seleciona um usuário existente e informa CRECI e WhatsApp. A API administrativa retorna apenas ID, nome, e-mail e tipo para essa seleção. O backend cria o perfil profissional e ajusta o tipo do usuário para `CORRETOR` quando necessário.
 
@@ -143,13 +146,19 @@ O Chart.js recebe esses dados pelo `fetch()` e renderiza os gráficos no navegad
 
 ## Carrinho, WhatsApp e favoritos
 
-O botão de WhatsApp usa o número cadastrado no perfil do corretor responsável pelo imóvel. O frontend remove caracteres de formatação, completa o código do Brasil quando necessário e monta um link `https://wa.me/` com mensagem codificada. O projeto não usa a API oficial do WhatsApp.
+Todos os botões de atendimento usam o número principal configurado em `frontend/js/config.js`: `+55 47 99909-4047`. O frontend monta links `https://wa.me/` com mensagens relacionadas ao imóvel ou à seleção. O projeto não usa a API oficial do WhatsApp.
 
 O sistema não realiza venda nem negociação financeira internamente: o atendimento e a negociação acontecem externamente pelo WhatsApp entre cliente e corretor.
 
 Os favoritos armazenam apenas IDs de imóveis no `localStorage`; por isso permanecem no mesmo navegador após fechar ou atualizar a página, sem criar tabela no banco.
 
-O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir `frontend/html/carrinho.html`, os dados atuais são consultados na API. A finalização agrupa os imóveis por corretor e gera uma conversa de WhatsApp para cada contato válido, com títulos, valores e links. Itens sem contato são informados ao visitante.
+O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir `frontend/html/carrinho.html`, os dados atuais são consultados na API. A finalização gera uma conversa com o atendimento principal, incluindo títulos, valores e links dos imóveis selecionados.
+
+## Privacidade e segurança
+
+O cadastro exige que o visitante confirme a leitura do Aviso de Privacidade e dos Termos de Uso. As páginas ficam em `frontend/html/privacidade.html` e `frontend/html/termos.html`. O texto deve ser revisado pela responsável pelo negócio e, quando necessário, por assessoria jurídica.
+
+A API utiliza Helmet, limites de payload e limitação de requisições gerais e de autenticação. Em produção, `JWT_SECRET` precisa possuir ao menos 32 caracteres. O frontend publicado pela Vercel aplica CSP, política de permissões e proteções contra enquadramento e interpretação incorreta de conteúdo.
 
 ## Novos endpoints de conta e administração
 
@@ -160,6 +169,12 @@ O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir 
 
 ## Testes
 
+Execute os testes automatizados dentro de `backend`:
+
+```bash
+npm test
+```
+
 Use `backend/teste.http` na ordem indicada no próprio arquivo. Após cada cadastro ou login, copie os tokens e IDs retornados para as variáveis no início do arquivo. A coleção segue o fluxo completo de cliente, administrador, corretor, imóveis e seleções.
 
 ## Publicação no Railway
@@ -169,6 +184,12 @@ Configure o serviço da API com a pasta raiz `/backend` e adicione um MySQL no m
 As variáveis `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME` devem referenciar as variáveis do serviço MySQL. Configure também `HOST=0.0.0.0`, `JWT_SECRET`, `NODE_ENV=production` e, depois da publicação do frontend, `FRONTEND_URL`.
 
 O primeiro deploy exige as variáveis `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_CPF`, `ADMIN_PHONE`, `ADMIN_CEP`, `ADMIN_STREET`, `ADMIN_NEIGHBORHOOD` e `ADMIN_CITY`. O script cria apenas o primeiro administrador e não altera sua senha em deploys posteriores. Depois do primeiro acesso e da troca de senha, `ADMIN_PASSWORD` pode ser removida do Railway.
+
+Para uso profissional, mantenha um plano que não suspenda os serviços por falta de créditos e configure backups diários e semanais no volume do MySQL.
+
+## Publicação na Vercel
+
+O projeto da Vercel usa `frontend` como diretório raiz, preset `Other`, sem comando de build e com diretório de saída `.`. O arquivo `frontend/vercel.json` adiciona os cabeçalhos de segurança. Depois de cada push na branch `main`, a Vercel publica automaticamente a nova versão.
 
 ## Documentação
 

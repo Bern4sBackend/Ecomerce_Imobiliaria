@@ -33,8 +33,24 @@ function normalizarTelefoneBrasil(telefone) {
     return possuiCodigoPais || possuiFormatoLocal ? digitos : null
 }
 
+function validarUrlHttp(urlInformada, limite = 500) {
+    const valor = String(urlInformada || '').trim()
+
+    if (!valor || valor.length > limite) {
+        return false
+    }
+
+    try {
+        const url = new URL(valor)
+        return url.protocol === 'http:' || url.protocol === 'https:'
+    } catch (err) {
+        return false
+    }
+}
+
 module.exports = {
     validarEmail,
     validarCpf,
-    normalizarTelefoneBrasil
+    normalizarTelefoneBrasil,
+    validarUrlHttp
 }

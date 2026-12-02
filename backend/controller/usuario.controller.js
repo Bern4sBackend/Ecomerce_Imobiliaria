@@ -12,7 +12,9 @@ const {
 } = require('../utils/validacoes')
 
 async function consultarCep(cep) {
-    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
+        signal: AbortSignal.timeout(5000)
+    })
 
     if (!resposta.ok) {
         return null
@@ -35,6 +37,12 @@ const cadastrar = async (req, res) => {
     const valores = req.body || {}
     const camposObrigatorios = ['nome', 'email', 'senha', 'cpf', 'telefone', 'cep']
 
+    if (valores.aceite_privacidade !== true) {
+        return res.status(400).json({
+            message: 'Confirme que leu o Aviso de Privacidade e os Termos de Uso.'
+        })
+    }
+
     const possuiCampoVazio = camposObrigatorios.some((campo) => {
         return !valores[campo] || !String(valores[campo]).trim()
     })
@@ -44,11 +52,16 @@ const cadastrar = async (req, res) => {
     }
 
     const email = String(valores.email).trim().toLowerCase()
+    const nome = String(valores.nome).trim()
     const cpf = String(valores.cpf).replace(/\D/g, '')
     const cep = String(valores.cep).replace(/\D/g, '')
     const telefone = normalizarTelefoneBrasil(valores.telefone)
 
     try {
+        if (nome.length > 100) {
+            return res.status(400).json({ message: 'Nome deve possuir no maximo 100 caracteres!' })
+        }
+
         if (!validarCpf(cpf)) {
             return res.status(400).json({ message: 'CPF inválido!' })
         }
@@ -97,7 +110,7 @@ const cadastrar = async (req, res) => {
         const senhaCriptografada = await bcrypt.hash(String(valores.senha), 10)
 
         const dadosUsuario = {
-            nome: String(valores.nome).trim(),
+            nome: nome,
             email: email,
             senha: senhaCriptografada,
             cpf: cpf,
@@ -169,7 +182,13 @@ const atualizarPerfil = async (req, res) => {
         const dados = {}
 
         if (camposInformados.includes('nome')) {
-            dados.nome = String(valores.nome).trim()
+            const nome = String(valores.nome).trim()
+
+            if (nome.length > 100) {
+                return res.status(400).json({ message: 'Nome deve possuir no maximo 100 caracteres!' })
+            }
+
+            dados.nome = nome
         }
 
         if (camposInformados.includes('email')) {
@@ -326,6 +345,16 @@ const apagarConta = async (req, res) => {
 
         if (!senhaCorreta) {
             return res.status(403).json({ message: 'Senha incorreta. A conta não foi excluída!' })
+        }
+
+        if (usuario.tipo === 'ADMIN') {
+            const totalAdministradores = await Usuario.count({ where: { tipo: 'ADMIN' } })
+
+            if (totalAdministradores <= 1) {
+                return res.status(409).json({
+                    message: 'O único administrador do sistema não pode excluir a própria conta.'
+                })
+            }
         }
 
         const corretor = await Corretor.findOne({ where: { usuario_id: usuario.id } })

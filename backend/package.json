@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "sync": "node sync.js",
-    "seed:admin": "node scripts/criar-admin.js"
+    "seed:admin": "node scripts/criar-admin.js",
+    "test": "node --test --test-isolation=none tests/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -16,9 +17,10 @@
     "cors": "^2.8.6",
     "dotenv": "^17.2.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.23.3",
     "sequelize": "^6.37.8"
   }
 }
-

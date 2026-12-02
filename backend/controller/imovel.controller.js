@@ -4,6 +4,7 @@ const Categoria = require('../models/Categoria')
 const Corretor = require('../models/Corretor')
 const Imovel = require('../models/Imovel')
 const SelecaoImovel = require('../models/SelecaoImovel')
+const { validarUrlHttp } = require('../utils/validacoes')
 
 const relacionamentosImovel = [
     {
@@ -156,6 +157,27 @@ function validarDadosImovel(dados) {
     if (Object.prototype.hasOwnProperty.call(dados, 'destaque') &&
         typeof dados.destaque !== 'boolean') {
         return 'O campo destaque deve ser verdadeiro ou falso!'
+    }
+
+    const limitesTexto = {
+        titulo: 150,
+        descricao: 5000,
+        rua: 150,
+        bairro: 100,
+        cidade: 100
+    }
+
+    for (const [campo, limite] of Object.entries(limitesTexto)) {
+        if (Object.prototype.hasOwnProperty.call(dados, campo) &&
+            String(dados[campo]).length > limite) {
+            return `${campo} excede o limite de ${limite} caracteres!`
+        }
+    }
+
+    if (dados.imagem_url) {
+        if (!validarUrlHttp(dados.imagem_url, 500)) {
+            return 'URL da imagem invalida!'
+        }
     }
 
     return null

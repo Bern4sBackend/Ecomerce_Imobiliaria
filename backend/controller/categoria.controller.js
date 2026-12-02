@@ -10,6 +10,10 @@ const cadastrar = async (req, res) => {
 
     const nome = String(valores.nome).trim()
 
+    if (nome.length > 60) {
+        return res.status(400).json({ message: 'Nome da categoria deve possuir no maximo 60 caracteres!' })
+    }
+
     try {
         const categoriaCadastrada = await Categoria.findOne({ where: { nome: nome } })
 
@@ -62,6 +66,10 @@ const atualizar = async (req, res) => {
 
     const nome = String(valores.nome).trim()
 
+    if (nome.length > 60) {
+        return res.status(400).json({ message: 'Nome da categoria deve possuir no maximo 60 caracteres!' })
+    }
+
     try {
         let dados = await Categoria.findByPk(id)
 
@@ -94,6 +102,10 @@ const atualizarParcial = async (req, res) => {
     }
 
     const nome = String(valores.nome).trim()
+
+    if (nome.length > 60) {
+        return res.status(400).json({ message: 'Nome da categoria deve possuir no maximo 60 caracteres!' })
+    }
 
     try {
         let dados = await Categoria.findByPk(id)
