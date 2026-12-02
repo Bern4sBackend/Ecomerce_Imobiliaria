@@ -162,6 +162,14 @@ O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir 
 
 Use `backend/teste.http` na ordem indicada no próprio arquivo. Após cada cadastro ou login, copie os tokens e IDs retornados para as variáveis no início do arquivo. A coleção segue o fluxo completo de cliente, administrador, corretor, imóveis e seleções.
 
+## Publicação no Railway
+
+Configure o serviço da API com a pasta raiz `/backend` e adicione um MySQL no mesmo projeto. O arquivo `railway.json` inicia a aplicação, executa `npm run seed:admin` antes de cada deploy e usa `/health` como healthcheck.
+
+As variáveis `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME` devem referenciar as variáveis do serviço MySQL. Configure também `HOST=0.0.0.0`, `JWT_SECRET`, `NODE_ENV=production` e, depois da publicação do frontend, `FRONTEND_URL`.
+
+O primeiro deploy exige as variáveis `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_CPF`, `ADMIN_PHONE`, `ADMIN_CEP`, `ADMIN_STREET`, `ADMIN_NEIGHBORHOOD` e `ADMIN_CITY`. O script cria apenas o primeiro administrador e não altera sua senha em deploys posteriores. Depois do primeiro acesso e da troca de senha, `ADMIN_PASSWORD` pode ser removida do Railway.
+
 ## Documentação
 
 - [Requisitos do Sistema em Word](docs/Requisitos%20do%20Sistema.docx)

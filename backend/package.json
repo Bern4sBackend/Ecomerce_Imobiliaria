@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "sync": "node sync.js"
+    "sync": "node sync.js",
+    "seed:admin": "node scripts/criar-admin.js"
   },
   "keywords": [],
   "author": "",

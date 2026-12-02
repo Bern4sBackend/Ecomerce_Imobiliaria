@@ -1,0 +1,11 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "npm start",
+    "preDeployCommand": [
+      "npm run seed:admin"
+    ],
+    "healthcheckPath": "/health",
+    "healthcheckTimeout": 120
+  }
+}

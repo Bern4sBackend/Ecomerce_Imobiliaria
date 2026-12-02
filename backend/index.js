@@ -5,7 +5,11 @@ const cors = require('cors')
 
 const app = express()
 const PORT = Number(process.env.PORT) || 3000
-const hostname = process.env.HOST || 'localhost'
+const hostname = process.env.HOST || '0.0.0.0'
+const origensPermitidas = String(process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((origem) => origem.trim().replace(/\/$/, ''))
+    .filter(Boolean)
 
 const conn = require('./db/conn')
 require('./models/rel')
@@ -21,7 +25,13 @@ const selecaoController = require('./controller/selecao.controller')
 const relatorioController = require('./controller/relatorio.controller')
 
 // ---------- Middlewares ----------
-app.use(cors())
+app.use(cors(origensPermitidas.length > 0 ? {
+    origin: (origem, callback) => {
+        const origemNormalizada = String(origem || '').replace(/\/$/, '')
+        const origemPermitida = !origem || origensPermitidas.includes(origemNormalizada)
+        callback(null, origemPermitida)
+    }
+} : undefined))
 app.use(express.urlencoded({ extended: true }))
 app.use(express.json())
 app.use((err, req, res, next) => {
@@ -50,6 +60,10 @@ app.get('/', (req, res) => {
     res.status(200).json({
         message: 'Portal Imobiliario esta rodando!'
     })
+})
+
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' })
 })
 // -------------------------------------------
 
