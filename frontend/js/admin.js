@@ -162,18 +162,24 @@ async function carregarDashboard() {
 }
 
 function resetarCategoria() {
-    document.getElementById('form-categoria-admin').reset()
+    const formulario = document.getElementById('form-categoria-admin')
+    formulario.reset()
+    formulario.classList.remove('modo-edicao')
     document.getElementById('categoria-admin-id').value = ''
     document.getElementById('titulo-form-categoria').textContent = 'Nova categoria'
     document.getElementById('cancelar-categoria').hidden = true
+    formulario.querySelector('button[type="submit"]').textContent = 'Salvar'
 }
 
 function editarCategoria(categoria) {
+    const formulario = document.getElementById('form-categoria-admin')
     document.getElementById('categoria-admin-id').value = categoria.id
     document.getElementById('categoria-admin-nome').value = categoria.nome
     document.getElementById('titulo-form-categoria').textContent = 'Editar categoria'
     document.getElementById('cancelar-categoria').hidden = false
-    document.getElementById('categorias-admin').scrollIntoView({ behavior: 'smooth' })
+    formulario.classList.add('modo-edicao')
+    formulario.querySelector('button[type="submit"]').textContent = 'Atualizar categoria'
+    formulario.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function renderizarCategorias() {
@@ -186,13 +192,19 @@ function renderizarCategorias() {
 
     estadoAdmin.categorias.forEach((categoria) => {
         const tr = document.createElement('tr')
+        tr.className = 'linha-card-mobile'
         const acoes = document.createElement('td')
         acoes.className = 'acoes-tabela'
+        acoes.dataset.label = 'Ações'
         acoes.append(
             criarBotaoTabela('Editar', 'editar', () => editarCategoria(categoria)),
             criarBotaoTabela('Excluir', 'excluir', () => excluirCategoria(categoria.id))
         )
-        tr.append(celula(categoria.id), celula(categoria.nome), acoes)
+        const idTd = celula(categoria.id)
+        const nomeTd = celula(categoria.nome)
+        idTd.dataset.label = 'ID'
+        nomeTd.dataset.label = 'Nome'
+        tr.append(idTd, nomeTd, acoes)
         tbody.appendChild(tr)
     })
 
@@ -209,6 +221,9 @@ document.getElementById('form-categoria-admin').addEventListener('submit', async
     event.preventDefault()
     const id = document.getElementById('categoria-admin-id').value
     const mensagem = document.getElementById('mensagem-categorias-admin')
+    const botao = event.currentTarget.querySelector('button[type="submit"]')
+    botao.disabled = true
+    botao.textContent = id ? 'Atualizando...' : 'Salvando...'
 
     try {
         const resposta = await fetchAutenticado(
@@ -225,6 +240,11 @@ document.getElementById('form-categoria-admin').addEventListener('submit', async
         await carregarDashboard()
     } catch (err) {
         mostrarMensagem(mensagem, err.message, 'erro')
+    } finally {
+        botao.disabled = false
+        botao.textContent = document.getElementById('categoria-admin-id').value
+            ? 'Atualizar categoria'
+            : 'Salvar'
     }
 })
 
@@ -246,10 +266,13 @@ async function excluirCategoria(id) {
 }
 
 function resetarCorretor() {
-    document.getElementById('form-corretor-admin').reset()
+    const formulario = document.getElementById('form-corretor-admin')
+    formulario.reset()
+    formulario.classList.remove('modo-edicao')
     document.getElementById('corretor-admin-id').value = ''
     document.getElementById('titulo-form-corretor').textContent = 'Novo corretor'
     document.getElementById('cancelar-corretor').hidden = true
+    formulario.querySelector('button[type="submit"]').textContent = 'Salvar'
 }
 
 function preencherSelectUsuarios() {
@@ -274,13 +297,16 @@ async function carregarUsuariosAdmin() {
 }
 
 function editarCorretor(corretor) {
+    const formulario = document.getElementById('form-corretor-admin')
     document.getElementById('corretor-admin-id').value = corretor.id
     document.getElementById('corretor-usuario-id').value = corretor.usuario_id
     document.getElementById('corretor-creci').value = corretor.creci
     document.getElementById('corretor-whatsapp').value = corretor.whatsapp
     document.getElementById('titulo-form-corretor').textContent = 'Editar corretor'
     document.getElementById('cancelar-corretor').hidden = false
-    document.getElementById('corretores-admin').scrollIntoView({ behavior: 'smooth' })
+    formulario.classList.add('modo-edicao')
+    formulario.querySelector('button[type="submit"]').textContent = 'Atualizar corretor'
+    formulario.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function renderizarCorretores() {
@@ -293,20 +319,24 @@ function renderizarCorretores() {
 
     estadoAdmin.corretores.forEach((corretor) => {
         const tr = document.createElement('tr')
+        tr.className = 'linha-card-mobile'
         const acoes = document.createElement('td')
         acoes.className = 'acoes-tabela'
+        acoes.dataset.label = 'Ações'
         acoes.append(
             criarBotaoTabela('Editar', 'editar', () => editarCorretor(corretor)),
             criarBotaoTabela('Excluir', 'excluir', () => excluirCorretor(corretor.id))
         )
         const usuario = corretor.usuarioCorretor
-        tr.append(
-            celula(corretor.id),
-            celula(usuario ? `${usuario.nome} (${usuario.email})` : `ID ${corretor.usuario_id}`),
-            celula(corretor.creci),
-            celula(corretor.whatsapp),
-            acoes
-        )
+        const idTd = celula(corretor.id)
+        const usuarioTd = celula(usuario ? `${usuario.nome} (${usuario.email})` : `ID ${corretor.usuario_id}`)
+        const creciTd = celula(corretor.creci)
+        const whatsappTd = celula(corretor.whatsapp)
+        idTd.dataset.label = 'ID'
+        usuarioTd.dataset.label = 'Usuário'
+        creciTd.dataset.label = 'CRECI'
+        whatsappTd.dataset.label = 'WhatsApp'
+        tr.append(idTd, usuarioTd, creciTd, whatsappTd, acoes)
         tbody.appendChild(tr)
     })
 
@@ -323,11 +353,14 @@ document.getElementById('form-corretor-admin').addEventListener('submit', async 
     event.preventDefault()
     const id = document.getElementById('corretor-admin-id').value
     const mensagem = document.getElementById('mensagem-corretores-admin')
+    const botao = event.currentTarget.querySelector('button[type="submit"]')
     const dadosCorretor = {
         usuario_id: Number(document.getElementById('corretor-usuario-id').value),
         creci: document.getElementById('corretor-creci').value.trim(),
         whatsapp: document.getElementById('corretor-whatsapp').value.trim()
     }
+    botao.disabled = true
+    botao.textContent = id ? 'Atualizando...' : 'Salvando...'
 
     try {
         const resposta = await fetchAutenticado(
@@ -341,6 +374,11 @@ document.getElementById('form-corretor-admin').addEventListener('submit', async 
         await carregarDashboard()
     } catch (err) {
         mostrarMensagem(mensagem, err.message, 'erro')
+    } finally {
+        botao.disabled = false
+        botao.textContent = document.getElementById('corretor-admin-id').value
+            ? 'Atualizar corretor'
+            : 'Salvar'
     }
 })
 
@@ -876,7 +914,7 @@ function renderizarImoveisAdmin() {
 
     estadoAdmin.imoveis.forEach((imovel) => {
         const tr = document.createElement('tr')
-        tr.className = 'linha-imovel-admin'
+        tr.className = 'linha-card-mobile'
         const statusTd = document.createElement('td')
         statusTd.dataset.label = 'Status'
         const statusSelect = document.createElement('select')

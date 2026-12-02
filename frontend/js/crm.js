@@ -155,8 +155,10 @@ async function atualizarEtapa(contato, novaEtapa, seletor) {
 
 function criarLinhaContato(contato) {
     const linha = document.createElement('tr')
+    linha.className = 'linha-card-mobile'
 
     const contatoCelula = criarCelula()
+    contatoCelula.dataset.label = 'Contato'
     const nome = document.createElement('strong')
     nome.className = 'crm-contato-nome'
     nome.textContent = contato.nome
@@ -181,6 +183,7 @@ function criarLinhaContato(contato) {
     }
 
     const etapaCelula = criarCelula()
+    etapaCelula.dataset.label = 'Etapa'
     const seletorEtapa = document.createElement('select')
     seletorEtapa.className = `select-tabela etapa-${contato.etapa.toLowerCase()}`
     seletorEtapa.setAttribute('aria-label', `Etapa do atendimento de ${contato.nome}`)
@@ -195,9 +198,11 @@ function criarLinhaContato(contato) {
     etapaCelula.appendChild(seletorEtapa)
 
     const origemCelula = criarCelula()
+    origemCelula.dataset.label = 'Origem'
     origemCelula.textContent = ORIGENS_CRM[contato.origem] || contato.origem
 
     const imovelCelula = criarCelula()
+    imovelCelula.dataset.label = 'Imóvel'
     if (contato.imovelInteresse) {
         const linkImovel = document.createElement('a')
         linkImovel.className = 'link-imovel-crm'
@@ -211,6 +216,7 @@ function criarLinhaContato(contato) {
     }
 
     const dataCelula = criarCelula()
+    dataCelula.dataset.label = 'Próximo contato'
     const data = document.createElement('span')
     const hoje = hojeIso()
     const atendimentoAberto = !['CONCLUIDO', 'PERDIDO'].includes(contato.etapa)
@@ -222,6 +228,7 @@ function criarLinhaContato(contato) {
 
     const acoesCelula = criarCelula()
     acoesCelula.className = 'acoes-tabela acoes-crm'
+    acoesCelula.dataset.label = 'Ações'
     const whatsapp = document.createElement('a')
     whatsapp.className = 'botao-tabela whatsapp'
     whatsapp.href = linkWhatsAppContato(contato)
@@ -298,6 +305,7 @@ function dadosFormulario() {
 
 function limparFormulario() {
     formulario.reset()
+    formulario.classList.remove('modo-edicao')
     document.getElementById('crm-id').value = ''
     document.getElementById('crm-origem').value = 'WHATSAPP'
     document.getElementById('crm-etapa').value = 'NOVO'
@@ -319,8 +327,9 @@ function editarContato(contato) {
     document.getElementById('titulo-form-crm').textContent = 'Editar atendimento'
     document.getElementById('salvar-crm').textContent = 'Atualizar contato'
     document.getElementById('cancelar-crm').hidden = false
+    formulario.classList.add('modo-edicao')
+    mostrarMensagem(mensagem, `Editando o atendimento de ${contato.nome}.`)
     formulario.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    document.getElementById('crm-nome').focus({ preventScroll: true })
 }
 
 function substituirContato(contatoAtualizado) {

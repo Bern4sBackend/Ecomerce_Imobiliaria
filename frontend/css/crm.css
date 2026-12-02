@@ -86,6 +86,13 @@
 .formulario-crm {
   position: sticky;
   top: 82px;
+  scroll-margin-top: 76px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.formulario-crm.modo-edicao {
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 3px rgba(197, 161, 90, 0.14), 0 8px 25px rgba(6, 21, 35, 0.08);
 }
 
 .formulario-crm-cabecalho h2,
@@ -286,5 +293,27 @@
   .lista-crm-cabecalho {
     align-items: start;
     flex-direction: column;
+  }
+
+  .formulario-crm .formulario-acoes {
+    position: sticky;
+    bottom: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 6;
+    margin: 18px -8px 0;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #dce4ea;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(6, 21, 35, 0.18);
+  }
+
+  .crm-observacao-resumo {
+    max-width: none;
+  }
+
+  .crm-contato-detalhe,
+  .crm-observacao-resumo {
+    font-size: 0.875rem;
   }
 }

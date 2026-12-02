@@ -1289,6 +1289,21 @@ a {
 }
 
 @media (max-width: 920px) {
+  .cabecalho-privado .cabecalho-conteudo {
+    min-height: auto;
+    align-items: center;
+    flex-direction: column;
+    gap: 13px;
+    padding-block: 14px;
+  }
+
+  .cabecalho-privado .navegacao {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+
   .hero-conteudo {
     grid-template-columns: 1fr 260px;
     gap: 38px;
@@ -1348,6 +1363,10 @@ a {
 
   .navegacao a {
     font-size: 0.88rem;
+  }
+
+  .campo label {
+    font-size: 0.875rem;
   }
 
   .hero {

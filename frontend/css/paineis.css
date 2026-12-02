@@ -178,10 +178,12 @@
 
 .formulario-admin {
   padding: 24px;
+  scroll-margin-top: 76px;
   background: var(--branco);
   border: 1px solid #dde3e8;
   border-radius: 12px;
   box-shadow: 0 8px 25px rgba(6, 21, 35, 0.06);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .formulario-admin h3 {
@@ -193,11 +195,9 @@
 
 .formulario-imovel-admin {
   margin-bottom: 32px;
-  scroll-margin-top: 76px;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.formulario-imovel-admin.modo-edicao {
+.formulario-admin.modo-edicao {
   border-color: var(--dourado);
   box-shadow: 0 0 0 3px rgba(197, 161, 90, 0.14), 0 8px 25px rgba(6, 21, 35, 0.08);
 }
@@ -513,7 +513,7 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 920px) {
   .barra-selecao,
   .item-selecao {
     align-items: stretch;
@@ -567,6 +567,7 @@
   .formulario-imovel-admin .formulario-acoes {
     position: sticky;
     bottom: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
     z-index: 6;
     margin: 18px -8px 0;
     padding: 10px;
@@ -576,24 +577,24 @@
     box-shadow: 0 8px 28px rgba(6, 21, 35, 0.18);
   }
 
-  .tabela-imoveis-admin {
+  .tabela-cards-mobile {
     overflow: visible;
     background: transparent;
     border: 0;
     box-shadow: none;
   }
 
-  .tabela-imoveis-admin .tabela-admin,
-  .tabela-imoveis-admin tbody {
+  .tabela-cards-mobile .tabela-admin,
+  .tabela-cards-mobile tbody {
     min-width: 0;
     display: block;
   }
 
-  .tabela-imoveis-admin thead {
+  .tabela-cards-mobile thead {
     display: none;
   }
 
-  .tabela-imoveis-admin .linha-imovel-admin {
+  .tabela-cards-mobile .linha-card-mobile {
     display: block;
     overflow: hidden;
     background: var(--branco);
@@ -602,62 +603,75 @@
     box-shadow: 0 8px 22px rgba(6, 21, 35, 0.07);
   }
 
-  .tabela-imoveis-admin .linha-imovel-admin + .linha-imovel-admin {
+  .tabela-cards-mobile .linha-card-mobile + .linha-card-mobile {
     margin-top: 14px;
   }
 
-  .tabela-imoveis-admin .linha-imovel-admin td {
+  .tabela-cards-mobile .linha-card-mobile td {
     min-width: 0;
     padding: 11px 14px;
     display: grid;
     grid-template-columns: 82px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
+    overflow-wrap: anywhere;
   }
 
-  .tabela-imoveis-admin .linha-imovel-admin td::before {
+  .tabela-cards-mobile .linha-card-mobile td::before {
     content: attr(data-label);
     color: var(--cinza-500);
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  .tabela-imoveis-admin .linha-imovel-admin td[data-label="Imóvel"] {
+  .tabela-cards-mobile .linha-card-mobile td:not(.acoes-tabela) > * {
+    grid-column: 2;
+  }
+
+  .tabela-cards-mobile .linha-card-mobile td[data-label="Imóvel"],
+  .tabela-cards-mobile .linha-card-mobile td[data-label="Nome"],
+  .tabela-cards-mobile .linha-card-mobile td[data-label="Usuário"],
+  .tabela-cards-mobile .linha-card-mobile td[data-label="Contato"] {
     color: var(--azul-900);
     font-size: 1rem;
     font-weight: 800;
   }
 
-  .tabela-imoveis-admin .select-tabela {
+  .tabela-cards-mobile .select-tabela {
     width: 100%;
     min-height: 44px;
   }
 
-  .tabela-imoveis-admin .acoes-tabela {
+  .tabela-cards-mobile .linha-card-mobile .acoes-tabela {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .tabela-imoveis-admin .acoes-tabela::before {
+  .tabela-cards-mobile .linha-card-mobile .acoes-tabela::before {
     flex: 0 0 100%;
   }
 
-  .tabela-imoveis-admin .acoes-tabela .botao-tabela {
+  .tabela-cards-mobile .linha-card-mobile .acoes-tabela .botao-tabela {
     min-height: 44px;
     flex: 1 1 105px;
     margin: 0;
     padding: 9px 10px;
+    font-size: 0.875rem;
   }
 
-  .tabela-imoveis-admin .tabela-vazia {
+  .tabela-cards-mobile .tabela-vazia {
     width: 100%;
     display: block;
   }
 
-  .tabela-imoveis-admin .tabela-vazia::before {
+  .tabela-cards-mobile tbody > tr:not(.linha-card-mobile) {
+    display: block;
+  }
+
+  .tabela-cards-mobile .tabela-vazia::before {
     content: none;
   }
 }
