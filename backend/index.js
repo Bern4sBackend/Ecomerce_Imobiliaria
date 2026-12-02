@@ -32,6 +32,7 @@ const imagemController = require('./controller/imagem.controller')
 const videoController = require('./controller/video.controller')
 const selecaoController = require('./controller/selecao.controller')
 const relatorioController = require('./controller/relatorio.controller')
+const crmController = require('./controller/crm.controller')
 
 // ---------- Middlewares ----------
 app.set('trust proxy', 1)
@@ -111,6 +112,11 @@ app.get('/usuarios/admin-opcoes', usuarioController.listarOpcoesAdmin)
 app.get('/relatorios/imoveis-por-categoria', relatorioController.imoveisPorCategoria)
 app.get('/relatorios/imoveis-por-status', relatorioController.imoveisPorStatus)
 app.get('/relatorios/resumo', relatorioController.resumo)
+
+app.get('/crm/leads', crmController.listar)
+app.post('/crm/leads', crmController.cadastrar)
+app.patch('/crm/leads/:id', crmController.atualizar)
+app.delete('/crm/leads/:id', crmController.apagar)
 
 app.post('/categorias', categoriaController.cadastrar)
 app.put('/categorias/:id', categoriaController.atualizar)

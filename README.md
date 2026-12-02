@@ -31,6 +31,7 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Galeria com até 12 imagens por imóvel, capa configurável e carrosséis no catálogo e nos detalhes
 - Upload por seleção múltipla, arrastar e soltar ou colar da área de transferência
 - Vídeo opcional por imóvel, enviado do dispositivo ou informado por URL direta
+- CRM exclusivo do administrador para contatos, etapas do atendimento, retornos, imóveis de interesse e acesso rápido ao WhatsApp
 
 ## Estrutura
 
@@ -148,6 +149,12 @@ O dashboard de `ADMIN` consulta endpoints protegidos para obter dados reais do M
 
 O Chart.js recebe esses dados pelo `fetch()` e renderiza os gráficos no navegador. Não há valores fixos nos gráficos.
 
+## CRM administrativo
+
+A página `frontend/html/crm.html` é acessível apenas por usuários `ADMIN` e fica ligada ao painel administrativo pela aba **CRM**. Nela é possível cadastrar, editar, buscar, filtrar e excluir contatos, além de registrar origem, etapa do atendimento, imóvel de interesse, próximo retorno e observações.
+
+Os cartões superiores resumem os contatos novos, retornos marcados para o dia e negociações em andamento. Cada linha permite alterar a etapa rapidamente e abrir uma conversa com o telefone do cliente no WhatsApp. Os dados ficam na tabela `crm_leads`; a tabela é criada de forma não destrutiva pelo `sequelize.sync()` no deploy.
+
 ## Carrinho, WhatsApp e favoritos
 
 Todos os botões de atendimento usam o número principal configurado em `frontend/js/config.js`: `+55 47 99909-4047`. O frontend monta links `https://wa.me/` com mensagens relacionadas ao imóvel ou à seleção. O projeto não usa a API oficial do WhatsApp.
@@ -201,6 +208,10 @@ A API utiliza Helmet, limites de payload e limitação de requisições gerais e
 - `POST /videos`: recebe e armazena o vídeo de um imóvel para `ADMIN`.
 - `GET /videos/:chave`: redireciona para o vídeo temporário assinado.
 - `DELETE /videos/:chave`: remove um vídeo não utilizado.
+- `GET /crm/leads`: lista os contatos do CRM para `ADMIN`.
+- `POST /crm/leads`: cadastra um contato no CRM para `ADMIN`.
+- `PATCH /crm/leads/:id`: atualiza dados ou a etapa de um contato para `ADMIN`.
+- `DELETE /crm/leads/:id`: exclui um contato do CRM para `ADMIN`.
 
 ## Testes
 

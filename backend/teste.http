@@ -8,6 +8,7 @@
 @CATEGORIA_ID = 1
 @CORRETOR_ID = 1
 @IMOVEL_ID = 1
+@CRM_LEAD_ID = 1
 @SELECAO_ID = 1
 @SELECAO_CODIGO = ABC123
 
@@ -173,7 +174,41 @@ Authorization: Bearer {{TOKEN_ADMIN}}
 GET {{URL}}/relatorios/imoveis-por-status
 Authorization: Bearer {{TOKEN_ADMIN}}
 
-### 21. Login do corretor após a promoção
+### 21. Cadastrar contato no CRM
+### Copie o ID retornado para CRM_LEAD_ID.
+POST {{URL}}/crm/leads
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "nome": "Cliente CRM Teste",
+  "telefone": "47999992222",
+  "email": "cliente.crm.teste@email.com",
+  "etapa": "NOVO",
+  "origem": "WHATSAPP",
+  "imovel_id": {{IMOVEL_ID}},
+  "proximo_contato": "2027-02-10",
+  "observacoes": "Contato criado pelo teste funcional."
+}
+
+### 22. Listar contatos do CRM
+GET {{URL}}/crm/leads
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 23. Atualizar etapa do contato no CRM
+PATCH {{URL}}/crm/leads/{{CRM_LEAD_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+Content-Type: application/json
+
+{
+  "etapa": "CONTATO"
+}
+
+### 24. Excluir contato do CRM
+DELETE {{URL}}/crm/leads/{{CRM_LEAD_ID}}
+Authorization: Bearer {{TOKEN_ADMIN}}
+
+### 25. Login do corretor após a promoção
 ### Copie o token retornado para TOKEN_CORRETOR no início do arquivo.
 POST {{URL}}/login
 Content-Type: application/json
@@ -183,7 +218,7 @@ Content-Type: application/json
   "senha": "Senha@123"
 }
 
-### 22. Criar seleção de imóvel
+### 26. Criar seleção de imóvel
 ### Copie o ID para SELECAO_ID e o código para SELECAO_CODIGO.
 POST {{URL}}/selecoes
 Authorization: Bearer {{TOKEN_CORRETOR}}
@@ -193,25 +228,25 @@ Content-Type: application/json
   "imoveis": [{{IMOVEL_ID}}]
 }
 
-### 23. Listar seleções do corretor
+### 27. Listar seleções do corretor
 GET {{URL}}/selecoes/minhas
 Authorization: Bearer {{TOKEN_CORRETOR}}
 
-### 24. Consultar seleção pública
+### 28. Consultar seleção pública
 GET {{URL}}/selecoes/{{SELECAO_CODIGO}}
 
-### 25. Excluir seleção
+### 29. Excluir seleção
 DELETE {{URL}}/selecoes/{{SELECAO_ID}}
 Authorization: Bearer {{TOKEN_CORRETOR}}
 
-### 26. Excluir imóvel
+### 30. Excluir imóvel
 DELETE {{URL}}/imoveis/{{IMOVEL_ID}}
 Authorization: Bearer {{TOKEN_ADMIN}}
 
-### 27. Excluir corretor
+### 31. Excluir corretor
 DELETE {{URL}}/corretores/{{CORRETOR_ID}}
 Authorization: Bearer {{TOKEN_ADMIN}}
 
-### 28. Excluir categoria
+### 32. Excluir categoria
 DELETE {{URL}}/categorias/{{CATEGORIA_ID}}
 Authorization: Bearer {{TOKEN_ADMIN}}

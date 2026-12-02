@@ -1,0 +1,290 @@
+.cabecalho-crm {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.cabecalho-crm p {
+  margin-bottom: 0;
+}
+
+.secao-crm {
+  padding-block: 48px 76px;
+}
+
+.secao-crm > .container > .mensagem-status {
+  margin: 0 0 24px;
+}
+
+.resumo-crm {
+  margin-bottom: 30px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card-crm {
+  position: relative;
+  min-height: 118px;
+  padding: 21px 22px;
+  overflow: hidden;
+  background: var(--branco);
+  border: 1px solid #dde3e8;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(6, 21, 35, 0.05);
+}
+
+.card-crm::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  content: "";
+  background: var(--azul-700);
+}
+
+.card-crm-novo::before {
+  background: #2d78a7;
+}
+
+.card-crm-retorno::before {
+  background: #b26a23;
+}
+
+.card-crm-negociacao::before {
+  background: var(--dourado);
+}
+
+.card-crm span,
+.card-crm strong {
+  display: block;
+}
+
+.card-crm span {
+  color: var(--cinza-500);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-crm strong {
+  margin-top: 8px;
+  color: var(--azul-900);
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.crm-layout {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.42fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.formulario-crm {
+  position: sticky;
+  top: 82px;
+}
+
+.formulario-crm-cabecalho h2,
+.lista-crm-cabecalho h2 {
+  margin: 0;
+  color: var(--azul-900);
+  font-family: Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.formulario-crm-cabecalho .etiqueta,
+.lista-crm-cabecalho .etiqueta {
+  margin-bottom: 5px;
+}
+
+.formulario-grid-crm {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.campo-largo-crm {
+  grid-column: 1 / -1;
+}
+
+.lista-crm {
+  min-width: 0;
+}
+
+.lista-crm-cabecalho {
+  min-height: 62px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.quantidade-crm {
+  padding: 5px 10px;
+  color: var(--azul-800);
+  background: #e7edf2;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.filtros-crm {
+  margin-bottom: 16px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) 150px 150px auto;
+  align-items: end;
+  gap: 12px;
+  background: var(--branco);
+  border: 1px solid #dde3e8;
+  border-radius: 10px;
+}
+
+.filtros-crm .campo {
+  margin: 0;
+}
+
+.filtros-crm .botao {
+  min-height: 44px;
+  padding-inline: 15px;
+}
+
+.tabela-crm {
+  min-width: 900px;
+}
+
+.crm-contato-nome,
+.crm-contato-detalhe,
+.crm-observacao-resumo {
+  display: block;
+}
+
+.crm-contato-nome {
+  color: var(--azul-900);
+  font-size: 0.92rem;
+}
+
+.crm-contato-detalhe {
+  color: var(--cinza-500);
+  font-size: 0.76rem;
+}
+
+.crm-observacao-resumo {
+  max-width: 185px;
+  margin-top: 5px;
+  overflow: hidden;
+  color: var(--cinza-500);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-imovel-crm {
+  color: var(--azul-700);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(197, 161, 90, 0.7);
+  text-underline-offset: 3px;
+}
+
+.data-retorno-crm {
+  display: inline-block;
+  padding: 4px 8px;
+  color: var(--cinza-700);
+  background: var(--cinza-100);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.data-retorno-crm.atrasado {
+  color: #8a2932;
+  background: #f8dfe2;
+}
+
+.data-retorno-crm.hoje {
+  color: #7a4d16;
+  background: #f8e8c7;
+}
+
+.acoes-crm {
+  min-width: 188px;
+}
+
+.botao-tabela.whatsapp {
+  display: inline-block;
+  color: #195c3d;
+  background: #dff3e8;
+}
+
+.tabela-crm .select-tabela {
+  min-width: 122px;
+  font-weight: 700;
+}
+
+.tabela-crm .etapa-concluido {
+  color: #195c3d;
+  border-color: #a9d5c0;
+  background: #f1fbf6;
+}
+
+.tabela-crm .etapa-perdido {
+  color: #8a2932;
+  border-color: #e4b9be;
+  background: #fff7f8;
+}
+
+@media (max-width: 1080px) {
+  .crm-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .formulario-crm {
+    position: static;
+  }
+}
+
+@media (max-width: 920px) {
+  .resumo-crm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filtros-crm {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .cabecalho-crm {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cabecalho-crm .botao {
+    width: 100%;
+  }
+
+  .secao-crm {
+    padding-block: 32px 58px;
+  }
+
+  .resumo-crm,
+  .formulario-grid-crm,
+  .filtros-crm {
+    grid-template-columns: 1fr;
+  }
+
+  .lista-crm-cabecalho {
+    align-items: start;
+    flex-direction: column;
+  }
+}
