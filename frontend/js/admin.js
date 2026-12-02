@@ -9,10 +9,11 @@ const estadoAdmin = {
 
 let graficoCategorias
 let graficoStatus
-let arquivoImagemSelecionado = null
-let urlPreviewImagem = null
+let imagensFormulario = []
+let proximoIdImagem = 1
 
 const TAMANHO_MAXIMO_IMAGEM = 12 * 1024 * 1024
+const MAXIMO_IMAGENS_IMOVEL = 12
 
 configurarLogout()
 
@@ -384,82 +385,166 @@ function preencherSelectCorretores() {
     select.value = valorAtual
 }
 
-function liberarUrlPreviewImagem() {
-    if (urlPreviewImagem) {
-        URL.revokeObjectURL(urlPreviewImagem)
-        urlPreviewImagem = null
-    }
+function liberarPreviewsImagens() {
+    imagensFormulario.forEach((imagem) => {
+        if (imagem.previewUrl) URL.revokeObjectURL(imagem.previewUrl)
+    })
 }
 
-function restaurarConviteImagem() {
-    document.getElementById('upload-imagem-titulo').textContent = 'Arraste uma imagem para cá'
-    document.getElementById('upload-imagem-texto').textContent = 'ou clique para escolher da galeria ou do computador'
-}
+function renderizarGaleriaFormulario() {
+    const galeria = document.getElementById('galeria-imagens-admin')
+    const limpar = document.getElementById('limpar-imagens')
+    const ajuda = document.getElementById('ajuda-upload-imagem')
+    galeria.innerHTML = ''
 
-function exibirPreviewImagem(url) {
-    const preview = document.getElementById('upload-imagem-preview')
-    const convite = document.getElementById('upload-imagem-convite')
-    const remover = document.getElementById('remover-imagem')
+    imagensFormulario.forEach((imagem, indice) => {
+        const item = document.createElement('article')
+        item.className = 'imagem-admin-item'
 
-    if (!url) {
-        preview.hidden = true
-        preview.removeAttribute('src')
-        restaurarConviteImagem()
-        convite.hidden = false
-        remover.hidden = true
-        return
-    }
+        const preview = document.createElement('img')
+        preview.alt = indice === 0 ? 'Prévia da foto de capa' : `Prévia da foto ${indice + 1}`
+        configurarImagem(preview, imagem.previewUrl || imagem.url, imagem.nome || `Foto ${indice + 1}`)
 
-    preview.src = url
-    preview.hidden = false
-    convite.hidden = true
-    remover.hidden = false
+        const identificacao = document.createElement('div')
+        identificacao.className = 'imagem-admin-identificacao'
+
+        const posicao = document.createElement('strong')
+        posicao.textContent = indice === 0 ? 'Capa do imóvel' : `Foto ${indice + 1}`
+
+        const nome = document.createElement('span')
+        nome.textContent = imagem.nome || 'Imagem por URL'
+        nome.title = nome.textContent
+        identificacao.append(posicao, nome)
+
+        const acoes = document.createElement('div')
+        acoes.className = 'imagem-admin-acoes'
+
+        if (indice > 0) {
+            const definirCapa = document.createElement('button')
+            definirCapa.type = 'button'
+            definirCapa.className = 'botao-imagem-admin'
+            definirCapa.textContent = 'Usar como capa'
+            definirCapa.addEventListener('click', () => {
+                const [selecionada] = imagensFormulario.splice(indice, 1)
+                imagensFormulario.unshift(selecionada)
+                renderizarGaleriaFormulario()
+            })
+            acoes.appendChild(definirCapa)
+        }
+
+        const remover = document.createElement('button')
+        remover.type = 'button'
+        remover.className = 'botao-imagem-admin remover'
+        remover.textContent = 'Remover'
+        remover.addEventListener('click', () => {
+            if (imagem.previewUrl) URL.revokeObjectURL(imagem.previewUrl)
+            imagensFormulario.splice(indice, 1)
+            renderizarGaleriaFormulario()
+        })
+        acoes.appendChild(remover)
+
+        item.append(preview, identificacao, acoes)
+        galeria.appendChild(item)
+    })
+
+    limpar.hidden = imagensFormulario.length === 0
+    ajuda.textContent = `${imagensFormulario.length} de ${MAXIMO_IMAGENS_IMOVEL} imagens. Cada arquivo pode possuir até 12 MB.`
 }
 
 function limparImagemFormulario() {
-    arquivoImagemSelecionado = null
-    liberarUrlPreviewImagem()
+    liberarPreviewsImagens()
+    imagensFormulario = []
     document.getElementById('imovel-arquivo').value = ''
     document.getElementById('imovel-imagem').value = ''
-    document.getElementById('ajuda-upload-imagem').textContent = 'JPG, PNG, WebP, HEIC ou outra imagem válida, com até 12 MB.'
-    exibirPreviewImagem(null)
+    renderizarGaleriaFormulario()
 }
 
-function selecionarArquivoImagem(arquivo) {
-    if (!arquivo) return
+function adicionarArquivosImagem(arquivos) {
+    const mensagem = document.getElementById('mensagem-imoveis-admin')
 
-    const extensaoConhecida = /\.(jpe?g|png|webp|heic|heif|avif|tiff?)$/i.test(arquivo.name || '')
+    for (const arquivo of arquivos) {
+        if (!arquivo) continue
 
-    if (!String(arquivo.type || '').startsWith('image/') && !extensaoConhecida) {
-        mostrarMensagem(document.getElementById('mensagem-imoveis-admin'), 'Selecione um arquivo de imagem válido.', 'erro')
+        if (imagensFormulario.length >= MAXIMO_IMAGENS_IMOVEL) {
+            mostrarMensagem(mensagem, `Cada imóvel pode possuir no máximo ${MAXIMO_IMAGENS_IMOVEL} imagens.`, 'erro')
+            break
+        }
+
+        const extensaoConhecida = /\.(jpe?g|png|webp|heic|heif|avif|tiff?)$/i.test(arquivo.name || '')
+
+        if (!String(arquivo.type || '').startsWith('image/') && !extensaoConhecida) {
+            mostrarMensagem(mensagem, `O arquivo “${arquivo.name || 'selecionado'}” não é uma imagem válida.`, 'erro')
+            continue
+        }
+
+        if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+            mostrarMensagem(mensagem, `A imagem “${arquivo.name || 'selecionada'}” ultrapassa 12 MB.`, 'erro')
+            continue
+        }
+
+        const repetida = imagensFormulario.some((imagem) => imagem.arquivo &&
+            imagem.arquivo.name === arquivo.name &&
+            imagem.arquivo.size === arquivo.size &&
+            imagem.arquivo.lastModified === arquivo.lastModified)
+
+        if (repetida) continue
+
+        imagensFormulario.push({
+            id: proximoIdImagem++,
+            tipo: 'arquivo',
+            arquivo,
+            previewUrl: URL.createObjectURL(arquivo),
+            nome: arquivo.name || 'Imagem colada'
+        })
+    }
+
+    document.getElementById('imovel-arquivo').value = ''
+    renderizarGaleriaFormulario()
+}
+
+function adicionarUrlImagem() {
+    const campo = document.getElementById('imovel-imagem')
+    const urlInformada = campo.value.trim()
+    const mensagem = document.getElementById('mensagem-imoveis-admin')
+
+    if (!urlInformada) return
+
+    if (imagensFormulario.length >= MAXIMO_IMAGENS_IMOVEL) {
+        mostrarMensagem(mensagem, `Cada imóvel pode possuir no máximo ${MAXIMO_IMAGENS_IMOVEL} imagens.`, 'erro')
         return
     }
 
-    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
-        mostrarMensagem(document.getElementById('mensagem-imoveis-admin'), 'A imagem deve possuir no máximo 12 MB.', 'erro')
+    try {
+        const url = new URL(urlInformada)
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error()
+    } catch (err) {
+        mostrarMensagem(mensagem, 'Informe uma URL de imagem HTTP ou HTTPS válida.', 'erro')
         return
     }
 
-    liberarUrlPreviewImagem()
-    arquivoImagemSelecionado = arquivo
-    urlPreviewImagem = URL.createObjectURL(arquivo)
-    document.getElementById('imovel-imagem').value = ''
-    document.getElementById('ajuda-upload-imagem').textContent = `${arquivo.name} — ${(arquivo.size / 1024 / 1024).toFixed(2)} MB`
-    exibirPreviewImagem(urlPreviewImagem)
+    if (!imagensFormulario.some((imagem) => imagem.url === urlInformada)) {
+        imagensFormulario.push({
+            id: proximoIdImagem++,
+            tipo: 'url',
+            url: urlInformada,
+            nome: 'Imagem por URL'
+        })
+    }
+
+    campo.value = ''
+    renderizarGaleriaFormulario()
 }
 
-async function enviarImagemSelecionada() {
-    if (!arquivoImagemSelecionado) return null
-
+async function enviarArquivoImagem(arquivo) {
     const formulario = new FormData()
-    formulario.append('imagem', arquivoImagemSelecionado)
+    formulario.append('imagem', arquivo)
 
     const resposta = await fetchAutenticado(`${API_URL}/imagens`, {
         method: 'POST',
         body: formulario
     })
 
-    return lerResposta(resposta, 'Não foi possível enviar a imagem.')
+    return lerResposta(resposta, 'Não foi possível enviar uma das imagens.')
 }
 
 async function apagarImagemEnviada(chave) {
@@ -476,15 +561,6 @@ async function apagarImagemEnviada(chave) {
 
 const areaUploadImagem = document.getElementById('area-upload-imagem')
 const campoArquivoImagem = document.getElementById('imovel-arquivo')
-const previewUploadImagem = document.getElementById('upload-imagem-preview')
-
-previewUploadImagem.addEventListener('error', () => {
-    previewUploadImagem.hidden = true
-    document.getElementById('upload-imagem-titulo').textContent = 'Imagem selecionada'
-    document.getElementById('upload-imagem-texto').textContent = 'A prévia não é suportada neste navegador, mas o arquivo poderá ser enviado.'
-    document.getElementById('upload-imagem-convite').hidden = false
-    document.getElementById('remover-imagem').hidden = false
-})
 
 areaUploadImagem.addEventListener('click', () => campoArquivoImagem.click())
 areaUploadImagem.addEventListener('keydown', (event) => {
@@ -509,28 +585,33 @@ areaUploadImagem.addEventListener('keydown', (event) => {
 })
 
 areaUploadImagem.addEventListener('drop', (event) => {
-    selecionarArquivoImagem(event.dataTransfer.files[0])
+    adicionarArquivosImagem([...event.dataTransfer.files])
 })
 
 areaUploadImagem.addEventListener('paste', (event) => {
-    const itemImagem = [...event.clipboardData.items].find((item) => item.type.startsWith('image/'))
+    const arquivos = [...event.clipboardData.items]
+        .filter((item) => item.type.startsWith('image/'))
+        .map((item) => item.getAsFile())
+        .filter(Boolean)
 
-    if (itemImagem) {
+    if (arquivos.length > 0) {
         event.preventDefault()
-        selecionarArquivoImagem(itemImagem.getAsFile())
+        adicionarArquivosImagem(arquivos)
     }
 })
 
 campoArquivoImagem.addEventListener('change', () => {
-    selecionarArquivoImagem(campoArquivoImagem.files[0])
+    adicionarArquivosImagem([...campoArquivoImagem.files])
 })
 
 document.getElementById('selecionar-imagem').addEventListener('click', () => campoArquivoImagem.click())
-document.getElementById('remover-imagem').addEventListener('click', limparImagemFormulario)
-
-document.getElementById('imovel-imagem').addEventListener('input', (event) => {
-    if (arquivoImagemSelecionado) return
-    exibirPreviewImagem(event.target.value.trim())
+document.getElementById('limpar-imagens').addEventListener('click', limparImagemFormulario)
+document.getElementById('adicionar-url-imagem').addEventListener('click', adicionarUrlImagem)
+document.getElementById('imovel-imagem').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+        event.preventDefault()
+        adicionarUrlImagem()
+    }
 })
 
 function resetarImovel() {
@@ -539,6 +620,19 @@ function resetarImovel() {
     document.getElementById('imovel-admin-id').value = ''
     document.getElementById('titulo-form-imovel').textContent = 'Novo imóvel'
     document.getElementById('cancelar-imovel').hidden = true
+}
+
+function obterUrlsImovel(imovel) {
+    const urls = Array.isArray(imovel.imagens)
+        ? imovel.imagens
+            .slice()
+            .sort((a, b) => Number(a.ordem) - Number(b.ordem))
+            .map((imagem) => imagem.url)
+            .filter(Boolean)
+        : []
+
+    if (urls.length === 0 && imovel.imagem_url) urls.push(imovel.imagem_url)
+    return [...new Set(urls)]
 }
 
 function editarImovel(imovel) {
@@ -557,8 +651,13 @@ function editarImovel(imovel) {
     document.getElementById('imovel-status').value = imovel.status
     document.getElementById('imovel-categoria').value = imovel.categoria_id
     document.getElementById('imovel-corretor').value = imovel.corretor_id
-    document.getElementById('imovel-imagem').value = imovel.imagem_url || ''
-    exibirPreviewImagem(imovel.imagem_url || null)
+    imagensFormulario = obterUrlsImovel(imovel).map((url) => ({
+        id: proximoIdImagem++,
+        tipo: 'url',
+        url,
+        nome: 'Imagem já salva'
+    }))
+    renderizarGaleriaFormulario()
     document.getElementById('imovel-destaque').checked = Boolean(imovel.destaque)
     document.getElementById('titulo-form-imovel').textContent = 'Editar imóvel'
     document.getElementById('cancelar-imovel').hidden = false
@@ -580,7 +679,12 @@ function obterDadosFormularioImovel() {
         status: document.getElementById('imovel-status').value,
         categoria_id: Number(document.getElementById('imovel-categoria').value),
         corretor_id: Number(document.getElementById('imovel-corretor').value),
-        imagem_url: document.getElementById('imovel-imagem').value.trim() || null,
+        imagem_url: imagensFormulario[0] && imagensFormulario[0].url
+            ? imagensFormulario[0].url
+            : null,
+        imagens: imagensFormulario
+            .filter((imagem) => imagem.tipo === 'url')
+            .map((imagem) => imagem.url),
         destaque: document.getElementById('imovel-destaque').checked
     }
 }
@@ -640,34 +744,47 @@ document.getElementById('form-imovel-admin').addEventListener('submit', async (e
     const id = document.getElementById('imovel-admin-id').value
     const mensagem = document.getElementById('mensagem-imoveis-admin')
     const botaoSalvar = event.currentTarget.querySelector('button[type="submit"]')
-    let imagemEnviada = null
+    let imagensEnviadas = []
+    const imagensAoSalvar = imagensFormulario.slice()
+    const arquivosPendentes = imagensAoSalvar.filter((imagem) => imagem.tipo === 'arquivo')
 
     botaoSalvar.disabled = true
-    botaoSalvar.textContent = arquivoImagemSelecionado ? 'Enviando imagem...' : 'Salvando...'
+    botaoSalvar.textContent = arquivosPendentes.length > 0 ? 'Enviando imagens...' : 'Salvando...'
 
     try {
         const dadosFormulario = obterDadosFormularioImovel()
+        const uploadsPorId = new Map()
 
-        if (arquivoImagemSelecionado) {
-            imagemEnviada = await enviarImagemSelecionada()
-            dadosFormulario.imagem_url = imagemEnviada.imagem_url
-            botaoSalvar.textContent = 'Salvando imóvel...'
+        for (let indice = 0; indice < arquivosPendentes.length; indice += 1) {
+            botaoSalvar.textContent = `Enviando imagem ${indice + 1} de ${arquivosPendentes.length}...`
+            const item = arquivosPendentes[indice]
+            const upload = await enviarArquivoImagem(item.arquivo)
+            uploadsPorId.set(item.id, upload)
+            imagensEnviadas.push(upload)
         }
+
+        const urlsGaleria = imagensAoSalvar.map((imagem) => {
+            if (imagem.tipo === 'url') return imagem.url
+            const upload = uploadsPorId.get(imagem.id)
+            return upload ? upload.imagem_url : null
+        }).filter(Boolean)
+
+        dadosFormulario.imagens = urlsGaleria
+        dadosFormulario.imagem_url = urlsGaleria[0] || null
+        botaoSalvar.textContent = 'Salvando imóvel...'
 
         const resposta = await fetchAutenticado(
             id ? `${API_URL}/imoveis/${id}` : `${API_URL}/imoveis`,
             { method: id ? 'PUT' : 'POST', body: JSON.stringify(dadosFormulario) }
         )
         const dados = await lerResposta(resposta, 'Não foi possível salvar o imóvel.')
+        imagensEnviadas = []
         mostrarMensagem(mensagem, dados.message)
-        imagemEnviada = null
         resetarImovel()
         await carregarImoveisAdmin()
         await carregarDashboard()
     } catch (err) {
-        if (imagemEnviada && imagemEnviada.chave) {
-            await apagarImagemEnviada(imagemEnviada.chave)
-        }
+        await Promise.all(imagensEnviadas.map((imagem) => apagarImagemEnviada(imagem.chave)))
 
         mostrarMensagem(mensagem, err.message, 'erro')
     } finally {

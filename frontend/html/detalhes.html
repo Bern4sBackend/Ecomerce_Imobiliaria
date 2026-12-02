@@ -38,9 +38,15 @@
                 <p class="mensagem-status" id="status-detalhes" aria-live="polite">Carregando imóvel...</p>
 
                 <article class="detalhes-imovel" id="detalhes-imovel" hidden>
-                    <div class="detalhes-imagem-area">
-                        <img id="detalhes-imagem" src="../img/imovel-placeholder.svg" alt="Imagem do imóvel">
-                        <span class="selo-status" id="detalhes-status"></span>
+                    <div class="detalhes-galeria">
+                        <div class="detalhes-imagem-area" id="detalhes-imagem-area">
+                            <img id="detalhes-imagem" src="../img/imovel-placeholder.svg" alt="Imagem do imóvel">
+                            <span class="selo-status" id="detalhes-status"></span>
+                            <button class="controle-carrossel-detalhes anterior" type="button" id="foto-anterior" aria-label="Ver foto anterior" hidden>Anterior</button>
+                            <button class="controle-carrossel-detalhes proxima" type="button" id="foto-proxima" aria-label="Ver próxima foto" hidden>Próxima</button>
+                            <span class="contador-carrossel-detalhes" id="contador-fotos" aria-live="polite" hidden></span>
+                        </div>
+                        <div class="miniaturas-detalhes" id="miniaturas-detalhes" aria-label="Fotos do imóvel" hidden></div>
                     </div>
 
                     <div class="detalhes-conteudo">

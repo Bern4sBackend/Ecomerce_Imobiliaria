@@ -21,9 +21,67 @@ function configurarWhatsApp(imovel) {
     avisoWhatsApp.hidden = true
 }
 
+function configurarGaleria(imovel) {
+    const imagens = obterImagensImovel(imovel)
+    const imagemPrincipal = document.getElementById('detalhes-imagem')
+    const anterior = document.getElementById('foto-anterior')
+    const proxima = document.getElementById('foto-proxima')
+    const contador = document.getElementById('contador-fotos')
+    const miniaturas = document.getElementById('miniaturas-detalhes')
+    let indiceAtual = 0
+
+    if (imagens.length === 0) {
+        configurarImagem(imagemPrincipal, null, imovel.titulo)
+        anterior.hidden = true
+        proxima.hidden = true
+        contador.hidden = true
+        miniaturas.hidden = true
+        return
+    }
+
+    const botoesMiniatura = []
+    const exibirImagem = (indice) => {
+        indiceAtual = (indice + imagens.length) % imagens.length
+        configurarImagem(
+            imagemPrincipal,
+            imagens[indiceAtual],
+            `${imovel.titulo || 'Imóvel'} — foto ${indiceAtual + 1}`
+        )
+        contador.textContent = `${indiceAtual + 1} de ${imagens.length}`
+        botoesMiniatura.forEach((botao, posicao) => {
+            const selecionada = posicao === indiceAtual
+            botao.classList.toggle('selecionada', selecionada)
+            botao.setAttribute('aria-current', selecionada ? 'true' : 'false')
+        })
+    }
+
+    miniaturas.innerHTML = ''
+    imagens.forEach((url, indice) => {
+        const botao = document.createElement('button')
+        botao.type = 'button'
+        botao.className = 'miniatura-detalhes'
+        botao.setAttribute('aria-label', `Mostrar foto ${indice + 1} de ${imovel.titulo || 'imóvel'}`)
+
+        const miniatura = document.createElement('img')
+        configurarImagem(miniatura, url, `Miniatura da foto ${indice + 1}`)
+        botao.appendChild(miniatura)
+        botao.addEventListener('click', () => exibirImagem(indice))
+        botoesMiniatura.push(botao)
+        miniaturas.appendChild(botao)
+    })
+
+    const possuiVarias = imagens.length > 1
+    anterior.hidden = !possuiVarias
+    proxima.hidden = !possuiVarias
+    contador.hidden = !possuiVarias
+    miniaturas.hidden = !possuiVarias
+    anterior.onclick = () => exibirImagem(indiceAtual - 1)
+    proxima.onclick = () => exibirImagem(indiceAtual + 1)
+    exibirImagem(0)
+}
+
 function preencherDetalhes(imovel) {
-    const imagem = document.getElementById('detalhes-imagem')
-    configurarImagem(imagem, imovel.imagem_url, imovel.titulo)
+    configurarGaleria(imovel)
 
     const status = document.getElementById('detalhes-status')
     status.textContent = formatarStatus(imovel.status)

@@ -1,11 +1,14 @@
 const { Op } = require('sequelize')
+const conn = require('../db/conn')
 const Usuario = require('../models/Usuario')
 const Categoria = require('../models/Categoria')
 const Corretor = require('../models/Corretor')
 const Imovel = require('../models/Imovel')
+const ImovelImagem = require('../models/ImovelImagem')
 const SelecaoImovel = require('../models/SelecaoImovel')
 const { validarUrlHttp } = require('../utils/validacoes')
 const { removerImagemPorUrl } = require('../services/imagem.service')
+const { normalizarGaleriaImovel } = require('../utils/galeria-imovel')
 
 const relacionamentosImovel = [
     {
@@ -24,6 +27,13 @@ const relacionamentosImovel = [
                 attributes: ['id', 'nome']
             }
         ]
+    },
+    {
+        model: ImovelImagem,
+        as: 'imagens',
+        attributes: ['id', 'url', 'ordem'],
+        separate: true,
+        order: [['ordem', 'ASC']]
     }
 ]
 
@@ -42,6 +52,7 @@ const camposPermitidos = [
     'categoria_id',
     'corretor_id',
     'imagem_url',
+    'imagens',
     'destaque'
 ]
 
@@ -212,6 +223,49 @@ async function removerImagemInternaSemInterromper(urlImagem) {
     }
 }
 
+async function removerImagensInternasSemInterromper(urls) {
+    const urlsUnicas = [...new Set((urls || []).filter(Boolean))]
+    await Promise.all(urlsUnicas.map((url) => removerImagemInternaSemInterromper(url)))
+}
+
+function urlsAtuaisDoImovel(imovel) {
+    const urls = Array.isArray(imovel.imagens)
+        ? imovel.imagens
+            .slice()
+            .sort((a, b) => Number(a.ordem) - Number(b.ordem))
+            .map((imagem) => imagem.url)
+            .filter(Boolean)
+        : []
+
+    if (urls.length === 0 && imovel.imagem_url) {
+        urls.push(imovel.imagem_url)
+    }
+
+    return [...new Set(urls)]
+}
+
+async function substituirGaleria(imovelId, urls, transaction) {
+    await ImovelImagem.destroy({
+        where: { imovel_id: imovelId },
+        transaction
+    })
+
+    if (urls.length > 0) {
+        await ImovelImagem.bulkCreate(urls.map((url, ordem) => ({
+            imovel_id: imovelId,
+            url,
+            ordem
+        })), { transaction })
+    }
+}
+
+async function consultarImovelCompleto(id, transaction) {
+    return Imovel.findByPk(id, {
+        include: relacionamentosImovel,
+        transaction
+    })
+}
+
 const buscar = async (req, res) => {
     const {
         titulo,
@@ -341,6 +395,16 @@ const cadastrar = async (req, res) => {
     }
 
     const dadosImovel = montarDados(valores)
+    const galeria = normalizarGaleriaImovel(valores)
+
+    if (galeria.erro) {
+        return res.status(400).json({ message: galeria.erro })
+    }
+
+    if (galeria.informada) {
+        dadosImovel.imagem_url = galeria.urls[0] || null
+    }
+
     const erroValidacao = validarDadosImovel(dadosImovel)
 
     if (erroValidacao) {
@@ -359,7 +423,18 @@ const cadastrar = async (req, res) => {
             })
         }
 
-        const dados = await Imovel.create(dadosImovel)
+        let imovelId
+
+        await conn.transaction(async (transaction) => {
+            const novoImovel = await Imovel.create(dadosImovel, { transaction })
+            imovelId = novoImovel.id
+
+            if (galeria.informada) {
+                await substituirGaleria(imovelId, galeria.urls, transaction)
+            }
+        })
+
+        const dados = await consultarImovelCompleto(imovelId)
         res.status(201).json({ message: 'Imóvel cadastrado com sucesso!', dados })
     } catch (err) {
         console.error('Erro ao cadastrar imóvel!', err)
@@ -381,7 +456,7 @@ const consultar = async (req, res) => {
     const id = req.params.id
 
     try {
-        const dados = await Imovel.findByPk(id, { include: relacionamentosImovel })
+        const dados = await consultarImovelCompleto(id)
 
         if (!dados) {
             return res.status(404).json({ message: 'Imóvel não encontrado!' })
@@ -403,6 +478,16 @@ const atualizar = async (req, res) => {
     }
 
     const dadosImovel = montarDados(valores)
+    const galeria = normalizarGaleriaImovel(valores)
+
+    if (galeria.erro) {
+        return res.status(400).json({ message: galeria.erro })
+    }
+
+    if (galeria.informada) {
+        dadosImovel.imagem_url = galeria.urls[0] || null
+    }
+
     const erroValidacao = validarDadosImovel(dadosImovel)
 
     if (erroValidacao) {
@@ -410,7 +495,7 @@ const atualizar = async (req, res) => {
     }
 
     try {
-        let dados = await Imovel.findByPk(id)
+        let dados = await consultarImovelCompleto(id)
 
         if (!dados) {
             return res.status(404).json({ message: 'Imóvel não encontrado!' })
@@ -427,15 +512,22 @@ const atualizar = async (req, res) => {
             })
         }
 
-        const imagemAnterior = dados.imagem_url
-        await dados.update(dadosImovel)
+        const imagensAnteriores = urlsAtuaisDoImovel(dados)
 
-        if (Object.prototype.hasOwnProperty.call(dadosImovel, 'imagem_url') &&
-            imagemAnterior && imagemAnterior !== dadosImovel.imagem_url) {
-            await removerImagemInternaSemInterromper(imagemAnterior)
+        await conn.transaction(async (transaction) => {
+            await dados.update(dadosImovel, { transaction })
+
+            if (galeria.informada) {
+                await substituirGaleria(dados.id, galeria.urls, transaction)
+            }
+        })
+
+        if (galeria.informada) {
+            const imagensRemovidas = imagensAnteriores.filter((url) => !galeria.urls.includes(url))
+            await removerImagensInternasSemInterromper(imagensRemovidas)
         }
 
-        dados = await Imovel.findByPk(id)
+        dados = await consultarImovelCompleto(id)
 
         res.status(200).json({ message: 'Imóvel atualizado com sucesso!', dados })
     } catch (err) {
@@ -464,6 +556,16 @@ const atualizarParcial = async (req, res) => {
     }
 
     const dadosImovel = montarDados(valores)
+    const galeria = normalizarGaleriaImovel(valores)
+
+    if (galeria.erro) {
+        return res.status(400).json({ message: galeria.erro })
+    }
+
+    if (galeria.informada) {
+        dadosImovel.imagem_url = galeria.urls[0] || null
+    }
+
     const erroValidacao = validarDadosImovel(dadosImovel)
 
     if (erroValidacao) {
@@ -471,7 +573,7 @@ const atualizarParcial = async (req, res) => {
     }
 
     try {
-        let dados = await Imovel.findByPk(id)
+        let dados = await consultarImovelCompleto(id)
 
         if (!dados) {
             return res.status(404).json({ message: 'Imóvel não encontrado!' })
@@ -492,15 +594,22 @@ const atualizarParcial = async (req, res) => {
             })
         }
 
-        const imagemAnterior = dados.imagem_url
-        await dados.update(dadosImovel)
+        const imagensAnteriores = urlsAtuaisDoImovel(dados)
 
-        if (Object.prototype.hasOwnProperty.call(dadosImovel, 'imagem_url') &&
-            imagemAnterior && imagemAnterior !== dadosImovel.imagem_url) {
-            await removerImagemInternaSemInterromper(imagemAnterior)
+        await conn.transaction(async (transaction) => {
+            await dados.update(dadosImovel, { transaction })
+
+            if (galeria.informada) {
+                await substituirGaleria(dados.id, galeria.urls, transaction)
+            }
+        })
+
+        if (galeria.informada) {
+            const imagensRemovidas = imagensAnteriores.filter((url) => !galeria.urls.includes(url))
+            await removerImagensInternasSemInterromper(imagensRemovidas)
         }
 
-        dados = await Imovel.findByPk(id)
+        dados = await consultarImovelCompleto(id)
 
         res.status(200).json({ message: 'Imóvel atualizado parcialmente com sucesso!', dados })
     } catch (err) {
@@ -513,7 +622,7 @@ const apagar = async (req, res) => {
     const id = req.params.id
 
     try {
-        const dados = await Imovel.findByPk(id)
+        const dados = await consultarImovelCompleto(id)
 
         if (!dados) {
             return res.status(404).json({ message: 'Imóvel não encontrado!' })
@@ -530,9 +639,9 @@ const apagar = async (req, res) => {
             })
         }
 
-        const imagemAnterior = dados.imagem_url
+        const imagensAnteriores = urlsAtuaisDoImovel(dados)
         await dados.destroy()
-        await removerImagemInternaSemInterromper(imagemAnterior)
+        await removerImagensInternasSemInterromper(imagensAnteriores)
         res.status(200).json({ message: 'Imóvel excluído com sucesso!' })
     } catch (err) {
         console.error('Erro ao excluir imóvel!', err)

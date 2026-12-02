@@ -477,6 +477,44 @@ a {
   transform: scale(1.025);
 }
 
+.controle-carrossel-card {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  min-width: 42px;
+  padding: 7px 8px;
+  color: var(--branco);
+  background: rgba(6, 21, 35, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 800;
+  transform: translateY(-50%);
+}
+
+.controle-carrossel-card.anterior {
+  left: 9px;
+}
+
+.controle-carrossel-card.proxima {
+  right: 9px;
+}
+
+.contador-carrossel-card {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 2;
+  padding: 4px 8px;
+  color: var(--branco);
+  background: rgba(6, 21, 35, 0.78);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  transform: translateX(-50%);
+}
+
 .selo-status {
   position: absolute;
   top: 14px;
@@ -917,13 +955,91 @@ a {
   box-shadow: var(--sombra);
 }
 
+.detalhes-galeria {
+  min-width: 0;
+  align-self: start;
+  background: var(--cinza-100);
+}
+
 .detalhes-imagem-area {
   position: relative;
   min-height: 520px;
+  aspect-ratio: 4 / 3;
   background: var(--cinza-100);
 }
 
 .detalhes-imagem-area img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.controle-carrossel-detalhes {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  padding: 10px 13px;
+  color: var(--branco);
+  background: rgba(6, 21, 35, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 800;
+  transform: translateY(-50%);
+}
+
+.controle-carrossel-detalhes.anterior {
+  left: 16px;
+}
+
+.controle-carrossel-detalhes.proxima {
+  right: 16px;
+}
+
+.contador-carrossel-detalhes {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 3;
+  padding: 6px 10px;
+  color: var(--branco);
+  background: rgba(6, 21, 35, 0.82);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  transform: translateX(-50%);
+}
+
+.miniaturas-detalhes {
+  padding: 12px;
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  background: var(--branco);
+  border-right: 1px solid #e0e5ea;
+}
+
+.miniatura-detalhes {
+  width: 86px;
+  height: 64px;
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--cinza-100);
+  border: 2px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.miniatura-detalhes.selecionada {
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 2px rgba(197, 161, 90, 0.2);
+}
+
+.miniatura-detalhes img {
   width: 100%;
   height: 100%;
   object-fit: cover;

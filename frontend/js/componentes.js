@@ -210,9 +210,10 @@ function configurarImagem(img, url, titulo) {
     img.src = url || IMAGEM_PADRAO
     img.alt = titulo ? `Imagem do imóvel ${titulo}` : 'Imagem do imóvel'
 
-    img.addEventListener('error', () => {
+    img.onerror = () => {
+        img.onerror = null
         img.src = IMAGEM_PADRAO
-    }, { once: true })
+    }
 }
 
 function normalizarNumeroWhatsApp(numeroInformado) {
@@ -288,6 +289,25 @@ function agruparImoveisPorCorretor(imoveis) {
     }
 }
 
+function obterImagensImovel(imovel) {
+    const imagensRelacionadas = Array.isArray(imovel && imovel.imagens)
+        ? imovel.imagens
+            .slice()
+            .sort((a, b) => Number(a.ordem) - Number(b.ordem))
+            .map((imagem) => imagem && imagem.url)
+            .filter(Boolean)
+        : []
+    const urls = [...new Set(imagensRelacionadas)]
+
+    if (imovel && imovel.imagem_url) {
+        const indiceCapa = urls.indexOf(imovel.imagem_url)
+        if (indiceCapa >= 0) urls.splice(indiceCapa, 1)
+        urls.unshift(imovel.imagem_url)
+    }
+
+    return [...new Set(urls)]
+}
+
 function criarCardImovel(imovel, opcoes = {}) {
     const card = document.createElement('article')
     card.className = 'card-imovel'
@@ -297,13 +317,51 @@ function criarCardImovel(imovel, opcoes = {}) {
 
     const imagem = document.createElement('img')
     imagem.className = 'card-imagem'
-    configurarImagem(imagem, imovel.imagem_url, imovel.titulo)
+    const imagens = obterImagensImovel(imovel)
+    let indiceImagem = 0
+    configurarImagem(imagem, imagens[0], imovel.titulo)
 
     const status = document.createElement('span')
     status.className = `selo-status status-${String(imovel.status || '').toLowerCase()}`
     status.textContent = formatarStatus(imovel.status)
 
     imagemArea.append(imagem, status)
+
+    if (imagens.length > 1) {
+        const anterior = document.createElement('button')
+        anterior.type = 'button'
+        anterior.className = 'controle-carrossel-card anterior'
+        anterior.textContent = 'Ant.'
+        anterior.setAttribute('aria-label', `Ver foto anterior de ${imovel.titulo || 'imóvel'}`)
+
+        const proxima = document.createElement('button')
+        proxima.type = 'button'
+        proxima.className = 'controle-carrossel-card proxima'
+        proxima.textContent = 'Próx.'
+        proxima.setAttribute('aria-label', `Ver próxima foto de ${imovel.titulo || 'imóvel'}`)
+
+        const contador = document.createElement('span')
+        contador.className = 'contador-carrossel-card'
+
+        const atualizarImagem = () => {
+            configurarImagem(imagem, imagens[indiceImagem], `${imovel.titulo || 'Imóvel'} — foto ${indiceImagem + 1}`)
+            contador.textContent = `${indiceImagem + 1}/${imagens.length}`
+        }
+
+        anterior.addEventListener('click', (event) => {
+            event.stopPropagation()
+            indiceImagem = (indiceImagem - 1 + imagens.length) % imagens.length
+            atualizarImagem()
+        })
+        proxima.addEventListener('click', (event) => {
+            event.stopPropagation()
+            indiceImagem = (indiceImagem + 1) % imagens.length
+            atualizarImagem()
+        })
+
+        atualizarImagem()
+        imagemArea.append(anterior, proxima, contador)
+    }
 
     if (opcoes.selecionavel) {
         const botaoSelecao = document.createElement('button')

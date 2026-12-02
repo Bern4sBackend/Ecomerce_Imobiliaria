@@ -28,7 +28,8 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Dashboard administrativo com resumo e dois relatórios em Chart.js
 - Aviso de Privacidade, Termos de Uso e confirmação obrigatória no cadastro
 - Limitação de requisições, cabeçalhos de segurança e validação de URLs externas
-- Upload de imagens por seleção, arrastar e soltar ou colar da área de transferência
+- Galeria com até 12 imagens por imóvel, capa configurável e carrosséis no catálogo e nos detalhes
+- Upload por seleção múltipla, arrastar e soltar ou colar da área de transferência
 
 ## Estrutura
 
@@ -158,9 +159,11 @@ O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir 
 
 ## Imagens dos imóveis
 
-O painel administrativo aceita imagens arrastadas, selecionadas da galeria/computador ou coladas da área de transferência. O backend valida o arquivo, corrige a orientação, limita a imagem a 2000 × 2000 pixels, remove metadados e converte para WebP. Cada arquivo pode possuir até 12 MB.
+O painel administrativo aceita até 12 imagens por imóvel, arrastadas, selecionadas de uma vez na galeria/computador ou coladas da área de transferência. A primeira foto é a capa exibida no catálogo, e o administrador pode definir qualquer outra foto como capa. O catálogo possui controles para navegar pelas fotos e a página de detalhes mostra foto principal, contador e miniaturas.
 
-Os arquivos são armazenados em um Storage Bucket privado do Railway. O banco guarda uma URL estável da API, que redireciona para um endereço temporário assinado do bucket. Quando uma imagem interna é substituída ou o imóvel é excluído, o arquivo anterior também é removido. URLs externas continuam sendo aceitas como alternativa.
+O backend valida cada arquivo, corrige a orientação, limita a imagem a 2000 × 2000 pixels, remove metadados e converte para WebP. Cada arquivo pode possuir até 12 MB. A tabela `imoveis_imagens` guarda a ordem da galeria e é criada automaticamente pelo `sequelize.sync()` no deploy.
+
+Os arquivos são armazenados em um Storage Bucket privado do Railway. O banco guarda URLs estáveis da API, que redirecionam para endereços temporários assinados do bucket. Quando imagens internas são removidas, substituídas ou o imóvel é excluído, os respectivos arquivos também são apagados. URLs externas continuam sendo aceitas como alternativa.
 
 Crie no mesmo projeto Railway um bucket chamado `Imagens` e adicione ao serviço do backend as referências abaixo. Não é necessário liberar o bucket publicamente nem configurar CORS nele, porque o navegador envia o arquivo para a API.
 
