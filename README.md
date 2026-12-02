@@ -28,6 +28,7 @@ O carrinho representa uma lista de interesse: não existem pagamento, venda, res
 - Dashboard administrativo com resumo e dois relatórios em Chart.js
 - Aviso de Privacidade, Termos de Uso e confirmação obrigatória no cadastro
 - Limitação de requisições, cabeçalhos de segurança e validação de URLs externas
+- Upload de imagens por seleção, arrastar e soltar ou colar da área de transferência
 
 ## Estrutura
 
@@ -38,6 +39,7 @@ Ecomerce/
 │   ├── db/               # Conexão do Sequelize
 │   ├── middleware/       # Autenticação e autorização de ADMIN
 │   ├── models/           # Modelos e relacionamentos
+│   ├── services/         # Conversão de imagens e acesso ao Storage Bucket
 │   ├── index.js          # Rotas e inicialização da API
 │   ├── tests/            # Testes automatizados de validação
 │   ├── teste.http        # Testes funcionais executados manualmente em ordem
@@ -154,6 +156,27 @@ Os favoritos armazenam apenas IDs de imóveis no `localStorage`; por isso perman
 
 O carrinho usa a chave `imoveisCarrinho` e também guarda somente IDs. Ao abrir `frontend/html/carrinho.html`, os dados atuais são consultados na API. A finalização gera uma conversa com o atendimento principal, incluindo títulos, valores e links dos imóveis selecionados.
 
+## Imagens dos imóveis
+
+O painel administrativo aceita imagens arrastadas, selecionadas da galeria/computador ou coladas da área de transferência. O backend valida o arquivo, corrige a orientação, limita a imagem a 2000 × 2000 pixels, remove metadados e converte para WebP. Cada arquivo pode possuir até 12 MB.
+
+Os arquivos são armazenados em um Storage Bucket privado do Railway. O banco guarda uma URL estável da API, que redireciona para um endereço temporário assinado do bucket. Quando uma imagem interna é substituída ou o imóvel é excluído, o arquivo anterior também é removido. URLs externas continuam sendo aceitas como alternativa.
+
+Crie no mesmo projeto Railway um bucket chamado `Imagens` e adicione ao serviço do backend as referências abaixo. Não é necessário liberar o bucket publicamente nem configurar CORS nele, porque o navegador envia o arquivo para a API.
+
+Variáveis necessárias no backend:
+
+```env
+AWS_ENDPOINT_URL=${{Imagens.ENDPOINT}}
+AWS_ACCESS_KEY_ID=${{Imagens.ACCESS_KEY_ID}}
+AWS_SECRET_ACCESS_KEY=${{Imagens.SECRET_ACCESS_KEY}}
+AWS_S3_BUCKET_NAME=${{Imagens.BUCKET}}
+AWS_DEFAULT_REGION=${{Imagens.REGION}}
+AWS_S3_URL_STYLE=virtual
+```
+
+Substitua `Imagens` pelo nome exato do bucket no Railway. As credenciais nunca devem ser colocadas no GitHub.
+
 ## Privacidade e segurança
 
 O cadastro exige que o visitante confirme a leitura do Aviso de Privacidade e dos Termos de Uso. As páginas ficam em `frontend/html/privacidade.html` e `frontend/html/termos.html`. O texto deve ser revisado pela responsável pelo negócio e, quando necessário, por assessoria jurídica.
@@ -166,6 +189,9 @@ A API utiliza Helmet, limites de payload e limitação de requisições gerais e
 - `PATCH /usuarios/perfil/senha`: valida a senha atual e grava um novo hash bcrypt.
 - `DELETE /usuarios/perfil`: valida a senha, os relacionamentos e exclui a própria conta.
 - `GET /usuarios/admin-opcoes`: lista somente ID, nome, e-mail e tipo para `ADMIN`.
+- `POST /imagens`: recebe uma imagem de `ADMIN`, converte e armazena no bucket.
+- `GET /imagens/:chave`: redireciona para a imagem temporária assinada.
+- `DELETE /imagens/:chave`: remove um upload não utilizado.
 
 ## Testes
 

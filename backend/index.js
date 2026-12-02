@@ -28,6 +28,7 @@ const usuarioController = require('./controller/usuario.controller')
 const categoriaController = require('./controller/categoria.controller')
 const corretorController = require('./controller/corretor.controller')
 const imovelController = require('./controller/imovel.controller')
+const imagemController = require('./controller/imagem.controller')
 const selecaoController = require('./controller/selecao.controller')
 const relatorioController = require('./controller/relatorio.controller')
 
@@ -73,6 +74,7 @@ app.get('/categorias/:id', categoriaController.consultar)
 app.get('/imoveis', imovelController.listar)
 app.get('/imoveis/buscar', imovelController.buscar)
 app.get('/imoveis/:id', imovelController.consultar)
+app.get('/imagens/:chave', imagemController.servir)
 
 // A rota exata precisa vir antes da rota pública com parâmetro.
 app.get('/selecoes/minhas', authMiddleware, selecaoController.listarMinhas)
@@ -119,6 +121,9 @@ app.post('/corretores', corretorController.cadastrar)
 app.put('/corretores/:id', corretorController.atualizar)
 app.patch('/corretores/:id', corretorController.atualizarParcial)
 app.delete('/corretores/:id', corretorController.apagar)
+
+app.post('/imagens', imagemController.processarUpload, imagemController.enviar)
+app.delete('/imagens/:chave', imagemController.apagar)
 
 app.post('/imoveis', imovelController.cadastrar)
 app.put('/imoveis/:id', imovelController.atualizar)

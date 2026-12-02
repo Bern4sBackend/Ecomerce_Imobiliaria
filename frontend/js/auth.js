@@ -93,7 +93,9 @@ async function fetchAutenticado(url, opcoes = {}) {
     const headers = new Headers(opcoes.headers || {})
     headers.set('Authorization', `Bearer ${obterToken()}`)
 
-    if (opcoes.body && !headers.has('Content-Type')) {
+    const corpoEhFormulario = typeof FormData !== 'undefined' && opcoes.body instanceof FormData
+
+    if (opcoes.body && !corpoEhFormulario && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/json')
     }
 

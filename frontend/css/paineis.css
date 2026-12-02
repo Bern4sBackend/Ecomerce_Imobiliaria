@@ -215,6 +215,75 @@
   accent-color: var(--dourado);
 }
 
+.campo-upload-imagem {
+  gap: 10px;
+}
+
+.upload-imagem {
+  min-height: 250px;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--azul-800);
+  background: #f7f9fb;
+  border: 2px dashed #aebdca;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.upload-imagem:hover,
+.upload-imagem:focus-visible,
+.upload-imagem.arrastando {
+  background: #eef5f8;
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 4px rgba(197, 161, 90, 0.16);
+  outline: none;
+}
+
+.upload-imagem-convite {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.upload-imagem-convite strong {
+  color: var(--azul-900);
+  font-size: 1.05rem;
+}
+
+.upload-imagem-convite span,
+.upload-imagem-convite small,
+.ajuda-upload {
+  color: var(--cinza-500);
+}
+
+.upload-imagem-preview {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.upload-imagem-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.upload-imagem-acoes .botao {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.83rem;
+}
+
+.ajuda-upload {
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
 .tabela-responsiva {
   overflow-x: auto;
   background: var(--branco);

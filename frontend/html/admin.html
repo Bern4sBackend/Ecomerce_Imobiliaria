@@ -141,7 +141,27 @@
                         <div class="campo"><label for="imovel-status">Status</label><select id="imovel-status" required><option value="DISPONIVEL">Disponível</option><option value="RESERVADO">Reservado</option><option value="VENDIDO">Vendido</option></select></div>
                         <div class="campo"><label for="imovel-categoria">Categoria</label><select id="imovel-categoria" required></select></div>
                         <div class="campo"><label for="imovel-corretor">Corretor</label><select id="imovel-corretor" required></select></div>
-                        <div class="campo"><label for="imovel-imagem">URL da imagem</label><input type="url" id="imovel-imagem"></div>
+                        <div class="campo campo-largo campo-upload-imagem">
+                            <label for="imovel-arquivo">Imagem do imóvel</label>
+                            <div class="upload-imagem" id="area-upload-imagem" role="button" tabindex="0" aria-describedby="ajuda-upload-imagem">
+                                <input type="file" id="imovel-arquivo" accept="image/*,.heic,.heif" hidden>
+                                <div class="upload-imagem-convite" id="upload-imagem-convite">
+                                    <strong id="upload-imagem-titulo">Arraste uma imagem para cá</strong>
+                                    <span id="upload-imagem-texto">ou clique para escolher da galeria ou do computador</span>
+                                    <small>Também é possível colar uma imagem com Ctrl+V</small>
+                                </div>
+                                <img class="upload-imagem-preview" id="upload-imagem-preview" alt="Prévia da imagem selecionada" hidden>
+                            </div>
+                            <div class="upload-imagem-acoes">
+                                <button class="botao botao-neutro" type="button" id="selecionar-imagem">Escolher imagem</button>
+                                <button class="botao botao-perigo" type="button" id="remover-imagem" hidden>Remover imagem</button>
+                            </div>
+                            <small class="ajuda-upload" id="ajuda-upload-imagem">JPG, PNG, WebP, HEIC ou outra imagem válida, com até 12 MB.</small>
+                        </div>
+                        <div class="campo campo-largo">
+                            <label for="imovel-imagem">Ou use uma URL de imagem</label>
+                            <input type="url" id="imovel-imagem" placeholder="https://exemplo.com/imagem.jpg">
+                        </div>
                         <label class="campo-checkbox"><input type="checkbox" id="imovel-destaque"><span>Marcar como destaque</span></label>
                     </div>
                     <div class="formulario-acoes"><button class="botao botao-dourado" type="submit">Salvar imóvel</button><button class="botao botao-neutro" type="button" id="cancelar-imovel" hidden>Cancelar edição</button></div>

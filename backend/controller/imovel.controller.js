@@ -5,6 +5,7 @@ const Corretor = require('../models/Corretor')
 const Imovel = require('../models/Imovel')
 const SelecaoImovel = require('../models/SelecaoImovel')
 const { validarUrlHttp } = require('../utils/validacoes')
+const { removerImagemPorUrl } = require('../services/imagem.service')
 
 const relacionamentosImovel = [
     {
@@ -201,6 +202,14 @@ async function validarCategoriaECorretor(categoriaId, corretorId) {
 
 function parametroPreenchido(valor) {
     return valor !== undefined && valor !== null && String(valor).trim() !== ''
+}
+
+async function removerImagemInternaSemInterromper(urlImagem) {
+    try {
+        await removerImagemPorUrl(urlImagem)
+    } catch (erro) {
+        console.error('Nao foi possivel remover a imagem antiga do bucket.', erro)
+    }
 }
 
 const buscar = async (req, res) => {
@@ -418,7 +427,14 @@ const atualizar = async (req, res) => {
             })
         }
 
+        const imagemAnterior = dados.imagem_url
         await dados.update(dadosImovel)
+
+        if (Object.prototype.hasOwnProperty.call(dadosImovel, 'imagem_url') &&
+            imagemAnterior && imagemAnterior !== dadosImovel.imagem_url) {
+            await removerImagemInternaSemInterromper(imagemAnterior)
+        }
+
         dados = await Imovel.findByPk(id)
 
         res.status(200).json({ message: 'Imóvel atualizado com sucesso!', dados })
@@ -476,7 +492,14 @@ const atualizarParcial = async (req, res) => {
             })
         }
 
+        const imagemAnterior = dados.imagem_url
         await dados.update(dadosImovel)
+
+        if (Object.prototype.hasOwnProperty.call(dadosImovel, 'imagem_url') &&
+            imagemAnterior && imagemAnterior !== dadosImovel.imagem_url) {
+            await removerImagemInternaSemInterromper(imagemAnterior)
+        }
+
         dados = await Imovel.findByPk(id)
 
         res.status(200).json({ message: 'Imóvel atualizado parcialmente com sucesso!', dados })
@@ -507,7 +530,9 @@ const apagar = async (req, res) => {
             })
         }
 
+        const imagemAnterior = dados.imagem_url
         await dados.destroy()
+        await removerImagemInternaSemInterromper(imagemAnterior)
         res.status(200).json({ message: 'Imóvel excluído com sucesso!' })
     } catch (err) {
         console.error('Erro ao excluir imóvel!', err)

@@ -9,6 +9,10 @@ const estadoAdmin = {
 
 let graficoCategorias
 let graficoStatus
+let arquivoImagemSelecionado = null
+let urlPreviewImagem = null
+
+const TAMANHO_MAXIMO_IMAGEM = 12 * 1024 * 1024
 
 configurarLogout()
 
@@ -380,14 +384,165 @@ function preencherSelectCorretores() {
     select.value = valorAtual
 }
 
+function liberarUrlPreviewImagem() {
+    if (urlPreviewImagem) {
+        URL.revokeObjectURL(urlPreviewImagem)
+        urlPreviewImagem = null
+    }
+}
+
+function restaurarConviteImagem() {
+    document.getElementById('upload-imagem-titulo').textContent = 'Arraste uma imagem para cá'
+    document.getElementById('upload-imagem-texto').textContent = 'ou clique para escolher da galeria ou do computador'
+}
+
+function exibirPreviewImagem(url) {
+    const preview = document.getElementById('upload-imagem-preview')
+    const convite = document.getElementById('upload-imagem-convite')
+    const remover = document.getElementById('remover-imagem')
+
+    if (!url) {
+        preview.hidden = true
+        preview.removeAttribute('src')
+        restaurarConviteImagem()
+        convite.hidden = false
+        remover.hidden = true
+        return
+    }
+
+    preview.src = url
+    preview.hidden = false
+    convite.hidden = true
+    remover.hidden = false
+}
+
+function limparImagemFormulario() {
+    arquivoImagemSelecionado = null
+    liberarUrlPreviewImagem()
+    document.getElementById('imovel-arquivo').value = ''
+    document.getElementById('imovel-imagem').value = ''
+    document.getElementById('ajuda-upload-imagem').textContent = 'JPG, PNG, WebP, HEIC ou outra imagem válida, com até 12 MB.'
+    exibirPreviewImagem(null)
+}
+
+function selecionarArquivoImagem(arquivo) {
+    if (!arquivo) return
+
+    const extensaoConhecida = /\.(jpe?g|png|webp|heic|heif|avif|tiff?)$/i.test(arquivo.name || '')
+
+    if (!String(arquivo.type || '').startsWith('image/') && !extensaoConhecida) {
+        mostrarMensagem(document.getElementById('mensagem-imoveis-admin'), 'Selecione um arquivo de imagem válido.', 'erro')
+        return
+    }
+
+    if (arquivo.size > TAMANHO_MAXIMO_IMAGEM) {
+        mostrarMensagem(document.getElementById('mensagem-imoveis-admin'), 'A imagem deve possuir no máximo 12 MB.', 'erro')
+        return
+    }
+
+    liberarUrlPreviewImagem()
+    arquivoImagemSelecionado = arquivo
+    urlPreviewImagem = URL.createObjectURL(arquivo)
+    document.getElementById('imovel-imagem').value = ''
+    document.getElementById('ajuda-upload-imagem').textContent = `${arquivo.name} — ${(arquivo.size / 1024 / 1024).toFixed(2)} MB`
+    exibirPreviewImagem(urlPreviewImagem)
+}
+
+async function enviarImagemSelecionada() {
+    if (!arquivoImagemSelecionado) return null
+
+    const formulario = new FormData()
+    formulario.append('imagem', arquivoImagemSelecionado)
+
+    const resposta = await fetchAutenticado(`${API_URL}/imagens`, {
+        method: 'POST',
+        body: formulario
+    })
+
+    return lerResposta(resposta, 'Não foi possível enviar a imagem.')
+}
+
+async function apagarImagemEnviada(chave) {
+    if (!chave) return
+
+    try {
+        await fetchAutenticado(`${API_URL}/imagens/${encodeURIComponent(chave)}`, {
+            method: 'DELETE'
+        })
+    } catch (err) {
+        console.error('Não foi possível limpar a imagem enviada após a falha:', err)
+    }
+}
+
+const areaUploadImagem = document.getElementById('area-upload-imagem')
+const campoArquivoImagem = document.getElementById('imovel-arquivo')
+const previewUploadImagem = document.getElementById('upload-imagem-preview')
+
+previewUploadImagem.addEventListener('error', () => {
+    previewUploadImagem.hidden = true
+    document.getElementById('upload-imagem-titulo').textContent = 'Imagem selecionada'
+    document.getElementById('upload-imagem-texto').textContent = 'A prévia não é suportada neste navegador, mas o arquivo poderá ser enviado.'
+    document.getElementById('upload-imagem-convite').hidden = false
+    document.getElementById('remover-imagem').hidden = false
+})
+
+areaUploadImagem.addEventListener('click', () => campoArquivoImagem.click())
+areaUploadImagem.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        campoArquivoImagem.click()
+    }
+})
+
+;['dragenter', 'dragover'].forEach((evento) => {
+    areaUploadImagem.addEventListener(evento, (event) => {
+        event.preventDefault()
+        areaUploadImagem.classList.add('arrastando')
+    })
+})
+
+;['dragleave', 'drop'].forEach((evento) => {
+    areaUploadImagem.addEventListener(evento, (event) => {
+        event.preventDefault()
+        areaUploadImagem.classList.remove('arrastando')
+    })
+})
+
+areaUploadImagem.addEventListener('drop', (event) => {
+    selecionarArquivoImagem(event.dataTransfer.files[0])
+})
+
+areaUploadImagem.addEventListener('paste', (event) => {
+    const itemImagem = [...event.clipboardData.items].find((item) => item.type.startsWith('image/'))
+
+    if (itemImagem) {
+        event.preventDefault()
+        selecionarArquivoImagem(itemImagem.getAsFile())
+    }
+})
+
+campoArquivoImagem.addEventListener('change', () => {
+    selecionarArquivoImagem(campoArquivoImagem.files[0])
+})
+
+document.getElementById('selecionar-imagem').addEventListener('click', () => campoArquivoImagem.click())
+document.getElementById('remover-imagem').addEventListener('click', limparImagemFormulario)
+
+document.getElementById('imovel-imagem').addEventListener('input', (event) => {
+    if (arquivoImagemSelecionado) return
+    exibirPreviewImagem(event.target.value.trim())
+})
+
 function resetarImovel() {
     document.getElementById('form-imovel-admin').reset()
+    limparImagemFormulario()
     document.getElementById('imovel-admin-id').value = ''
     document.getElementById('titulo-form-imovel').textContent = 'Novo imóvel'
     document.getElementById('cancelar-imovel').hidden = true
 }
 
 function editarImovel(imovel) {
+    limparImagemFormulario()
     document.getElementById('imovel-admin-id').value = imovel.id
     document.getElementById('imovel-titulo').value = imovel.titulo
     document.getElementById('imovel-descricao').value = imovel.descricao
@@ -403,6 +558,7 @@ function editarImovel(imovel) {
     document.getElementById('imovel-categoria').value = imovel.categoria_id
     document.getElementById('imovel-corretor').value = imovel.corretor_id
     document.getElementById('imovel-imagem').value = imovel.imagem_url || ''
+    exibirPreviewImagem(imovel.imagem_url || null)
     document.getElementById('imovel-destaque').checked = Boolean(imovel.destaque)
     document.getElementById('titulo-form-imovel').textContent = 'Editar imóvel'
     document.getElementById('cancelar-imovel').hidden = false
@@ -483,19 +639,40 @@ document.getElementById('form-imovel-admin').addEventListener('submit', async (e
     event.preventDefault()
     const id = document.getElementById('imovel-admin-id').value
     const mensagem = document.getElementById('mensagem-imoveis-admin')
+    const botaoSalvar = event.currentTarget.querySelector('button[type="submit"]')
+    let imagemEnviada = null
+
+    botaoSalvar.disabled = true
+    botaoSalvar.textContent = arquivoImagemSelecionado ? 'Enviando imagem...' : 'Salvando...'
 
     try {
+        const dadosFormulario = obterDadosFormularioImovel()
+
+        if (arquivoImagemSelecionado) {
+            imagemEnviada = await enviarImagemSelecionada()
+            dadosFormulario.imagem_url = imagemEnviada.imagem_url
+            botaoSalvar.textContent = 'Salvando imóvel...'
+        }
+
         const resposta = await fetchAutenticado(
             id ? `${API_URL}/imoveis/${id}` : `${API_URL}/imoveis`,
-            { method: id ? 'PUT' : 'POST', body: JSON.stringify(obterDadosFormularioImovel()) }
+            { method: id ? 'PUT' : 'POST', body: JSON.stringify(dadosFormulario) }
         )
         const dados = await lerResposta(resposta, 'Não foi possível salvar o imóvel.')
         mostrarMensagem(mensagem, dados.message)
+        imagemEnviada = null
         resetarImovel()
         await carregarImoveisAdmin()
         await carregarDashboard()
     } catch (err) {
+        if (imagemEnviada && imagemEnviada.chave) {
+            await apagarImagemEnviada(imagemEnviada.chave)
+        }
+
         mostrarMensagem(mensagem, err.message, 'erro')
+    } finally {
+        botaoSalvar.disabled = false
+        botaoSalvar.textContent = 'Salvar imóvel'
     }
 })
 
